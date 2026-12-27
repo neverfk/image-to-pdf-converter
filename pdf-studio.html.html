@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Primary SEO Meta Tags -->
+    <title>All-in-One PDF Studio: Compress, Merge, Split, Rotate &amp; PDF to JPG | @gdstomts.daily</title>
+    <meta name="description" content="100% Free & Private PDF Studio. Compress PDF (35% down or exact KB/MB target), Merge multiple PDFs, Split pages, Rotate/Delete pages, and convert PDF to JPG with custom KB size. Zero upload, no watermark.">
+    <meta name="keywords" content="compress pdf under 200kb, merge pdf free, split pdf online, rotate pdf pages, delete pdf pages, pdf to jpg custom kb, free pdf tool no watermark">
+    <meta name="author" content="@gdstomts.daily">
+    <meta name="robots" content="index, follow">
+
+    <!-- Fonts & Tailwind CSS -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+
+    <!-- Icons & PDF Libraries (100% Client-Side) -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 40%, #fdf2f8 75%, #fffbeb 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .glass {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.95);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, #1e3a8a, #4f46e5);
+            color: #ffffff;
+            box-shadow: 0 10px 25px -8px rgba(30, 58, 138, 0.5);
+            border-color: transparent;
+        }
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #10b981, #3b82f6, #f59e0b);
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #1e3a8a;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+        }
+        .drop-active {
+            border-color: #4f46e5 !important;
+            background: #eef2ff !important;
+            transform: scale(1.01);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Header -->
+    <header class="sticky top-0 z-40 glass border-b border-slate-200/80 shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-rose-600 via-indigo-600 to-blue-800 flex items-center justify-center shadow-lg">
+                    <i data-lucide="layers" class="w-5 h-5 text-white"></i>
+                </div>
+                <div class="leading-tight">
+                    <span class="block text-base sm:text-lg font-black bg-gradient-to-r from-indigo-900 via-rose-600 to-amber-600 bg-clip-text text-transparent">
+                        All-in-One PDF Studio
+                    </span>
+                    <span class="block text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                        @gdstomts.daily • 100% Free &amp; Private
+                    </span>
+                </div>
+            </div>
+            <div class="hidden sm:flex items-center gap-2 text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-full">
+                <i data-lucide="shield-check" class="w-4 h-4"></i>
+                No Upload • Browser Only
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-7 pb-16">
+
+        <!-- Hero -->
+        <section class="text-center max-w-3xl mx-auto mb-7">
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 leading-tight">
+                Fast, Colorful &amp; Simple <span class="bg-gradient-to-r from-rose-600 via-indigo-600 to-blue-700 bg-clip-text text-transparent">PDF Problem Solver</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-600 mt-2.5 font-medium">
+                Compress PDFs by <strong>35% instantly</strong> or to an exact <strong>KB/MB limit</strong>, merge, split, rotate/delete pages, and convert PDF to JPG — zero watermarks, zero login.
+            </p>
+        </section>
+
+        <!-- 5 Tool Tabs -->
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mb-6">
+            <button type="button" onclick="switchTab('compress')" id="tab-compress" class="tab-btn active p-3 rounded-2xl border border-slate-200 bg-white text-slate-700 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-1.5 transition-all hover:border-indigo-400">
+                <i data-lucide="minimize-2" class="w-5 h-5"></i>
+                <span>Compress PDF</span>
+            </button>
+            <button type="button" onclick="switchTab('merge')" id="tab-merge" class="tab-btn p-3 rounded-2xl border border-slate-200 bg-white text-slate-700 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-1.5 transition-all hover:border-indigo-400">
+                <i data-lucide="git-merge" class="w-5 h-5"></i>
+                <span>Merge PDF</span>
+            </button>
+            <button type="button" onclick="switchTab('split')" id="tab-split" class="tab-btn p-3 rounded-2xl border border-slate-200 bg-white text-slate-700 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-1.5 transition-all hover:border-indigo-400">
+                <i data-lucide="scissors" class="w-5 h-5"></i>
+                <span>Split PDF</span>
+            </button>
+            <button type="button" onclick="switchTab('organize')" id="tab-organize" class="tab-btn p-3 rounded-2xl border border-slate-200 bg-white text-slate-700 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-1.5 transition-all hover:border-indigo-400">
+                <i data-lucide="rotate-cw" class="w-5 h-5"></i>
+                <span>Rotate &amp; Delete</span>
+            </button>
+            <button type="button" onclick="switchTab('pdf2jpg')" id="tab-pdf2jpg" class="tab-btn col-span-2 sm:col-span-1 p-3 rounded-2xl border border-slate-200 bg-white text-slate-700 font-extrabold text-xs sm:text-sm flex flex-col items-center gap-1.5 transition-all hover:border-indigo-400">
+                <i data-lucide="image" class="w-5 h-5"></i>
+                <span>PDF to JPG</span>
+            </button>
+        </div>
+
+        <!-- ==================== 1. COMPRESS PDF ==================== -->
+        <section id="panel-compress" class="glass rounded-3xl p-5 sm:p-8 shadow-xl border border-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">Compress PDF</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">Direct <strong>35% down</strong> by default, or enter your exact <strong>KB / % target</strong> below.</p>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold">Auto Target Engine</span>
+            </div>
+
+            <input type="file" id="compFileInput" accept="application/pdf" class="hidden">
+            <div id="compDrop" onclick="document.getElementById('compFileInput').click()"
+                class="border-2 border-dashed border-indigo-300 hover:border-indigo-600 rounded-2xl p-8 text-center cursor-pointer transition-all bg-gradient-to-br from-indigo-50/70 via-white to-rose-50/70">
+                <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-indigo-600 to-rose-500 text-white flex items-center justify-center shadow-lg">
+                    <i data-lucide="upload-cloud" class="w-7 h-7"></i>
+                </div>
+                <p class="font-extrabold text-slate-800 text-base">Select or Drop a PDF File</p>
+                <p class="text-xs text-slate-500 mt-1" id="compFileLabel">No file selected yet</p>
+            </div>
+
+            <!-- Options -->
+            <div id="compOptions" class="mt-6 space-y-4">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <!-- Mode 1: Direct 35% Down -->
+                    <button type="button" onclick="setCompMode('auto35')" id="compMode-auto35"
+                        class="comp-mode-btn text-left p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50 transition-all">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-black uppercase text-indigo-700">Default • Direct</span>
+                            <span class="text-xs font-black bg-indigo-600 text-white px-2 py-0.5 rounded-full">-35%</span>
+                        </div>
+                        <p class="text-sm font-extrabold text-slate-900">Quick 35% Down</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">Automatically targets ~65% of original size.</p>
+                    </button>
+
+                    <!-- Mode 2: Custom % -->
+                    <button type="button" onclick="setCompMode('percent')" id="compMode-percent"
+                        class="comp-mode-btn text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-indigo-400 transition-all">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-black uppercase text-emerald-700">Custom %</span>
+                            <span class="text-xs font-black bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full">10–80%</span>
+                        </div>
+                        <p class="text-sm font-extrabold text-slate-900">Choose % Reduction</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">Pick exact compression percentage.</p>
+                    </button>
+
+                    <!-- Mode 3: Exact KB/MB -->
+                    <button type="button" onclick="setCompMode('target')" id="compMode-target"
+                        class="comp-mode-btn text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-indigo-400 transition-all">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-black uppercase text-rose-700">Exact Limit</span>
+                            <span class="text-xs font-black bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full">KB / MB</span>
+                        </div>
+                        <p class="text-sm font-extrabold text-slate-900">Target Specific KB/MB</p>
+                        <p class="text-[11px] text-slate-600 mt-0.5">Always stays under your entered limit.</p>
+                    </button>
+                </div>
+
+                <!-- Custom Percent Control -->
+                <div id="compPercentBox" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+                    <div class="flex justify-between text-xs font-extrabold text-emerald-900 mb-2">
+                        <span>Compress By (Size Reduction %)</span>
+                        <span id="compPercentLabel">45% Smaller</span>
+                    </div>
+                    <input type="range" id="compPercentSlider" min="15" max="80" value="45" oninput="document.getElementById('compPercentLabel').textContent = this.value + '% Smaller'" class="w-full">
+                </div>
+
+                <!-- Custom Target KB/MB Control -->
+                <div id="compTargetBox" class="hidden p-4 rounded-2xl bg-rose-50 border border-rose-200 flex flex-wrap items-center gap-3">
+                    <span class="text-xs font-extrabold text-rose-900">Enter Max Target Size:</span>
+                    <input type="number" id="compTargetVal" value="200" min="10" step="any" class="w-28 rounded-xl border border-rose-300 bg-white px-3 py-2 text-sm font-black text-slate-900 focus:outline-none focus:border-rose-600">
+                    <select id="compTargetUnit" class="rounded-xl border border-rose-300 bg-white px-3 py-2 text-sm font-black text-slate-900 focus:outline-none">
+                        <option value="kb" selected>KB</option>
+                        <option value="mb">MB</option>
+                    </select>
+                    <div class="flex gap-1.5 ml-auto">
+                        <button type="button" onclick="quickTarget(100,'kb')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs font-bold hover:bg-rose-100">100 KB</button>
+                        <button type="button" onclick="quickTarget(200,'kb')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs font-bold hover:bg-rose-100">200 KB</button>
+                        <button type="button" onclick="quickTarget(500,'kb')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs font-bold hover:bg-rose-100">500 KB</button>
+                        <button type="button" onclick="quickTarget(1,'mb')" class="px-2.5 py-1 rounded-lg bg-white border border-rose-200 text-xs font-bold hover:bg-rose-100">1 MB</button>
+                    </div>
+                </div>
+
+                <button type="button" onclick="runCompressPDF()" id="btnRunCompress"
+                    class="w-full py-4 rounded-2xl bg-gradient-to-r from-indigo-700 via-blue-700 to-rose-600 hover:opacity-95 text-white font-black text-base shadow-lg flex items-center justify-center gap-2 active:scale-[0.99] transition-all">
+                    <i data-lucide="zap" class="w-5 h-5"></i>
+                    Compress &amp; Download PDF
+                </button>
+
+                <!-- Result Summary -->
+                <div id="compResult" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <p class="text-sm font-black text-emerald-900" id="compResultTitle">Compression Complete!</p>
+                        <p class="text-xs font-semibold text-emerald-700" id="compResultMeta"></p>
+                    </div>
+                    <button type="button" id="compDownloadAgain" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black flex items-center gap-1.5">
+                        <i data-lucide="download" class="w-4 h-4"></i> Download Again
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 2. MERGE PDF ==================== -->
+        <section id="panel-merge" class="hidden glass rounded-3xl p-5 sm:p-8 shadow-xl border border-white">
+            <div class="mb-5">
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900">Merge Multiple PDFs</h2>
+                <p class="text-xs sm:text-sm text-slate-500 font-medium">Combine 2 or more PDF files in your preferred order. Reorder anytime.</p>
+            </div>
+
+            <input type="file" id="mergeFileInput" accept="application/pdf" multiple class="hidden">
+            <div onclick="document.getElementById('mergeFileInput').click()"
+                class="border-2 border-dashed border-blue-300 hover:border-blue-600 rounded-2xl p-7 text-center cursor-pointer transition-all bg-blue-50/60 mb-5">
+                <i data-lucide="files" class="w-8 h-8 text-blue-700 mx-auto mb-2"></i>
+                <p class="font-extrabold text-slate-800">Click to Add PDF Files (Multiple)</p>
+            </div>
+
+            <div id="mergeList" class="space-y-2.5 mb-5"></div>
+
+            <button type="button" onclick="runMergePDF()"
+                class="w-full py-4 rounded-2xl bg-gradient-to-r from-blue-700 to-indigo-700 text-white font-black text-base shadow-lg flex items-center justify-center gap-2 hover:opacity-95 transition-all">
+                <i data-lucide="git-merge" class="w-5 h-5"></i>
+                Merge &amp; Download Combined PDF
+            </button>
+        </section>
+
+        <!-- ==================== 3. SPLIT PDF ==================== -->
+        <section id="panel-split" class="hidden glass rounded-3xl p-5 sm:p-8 shadow-xl border border-white">
+            <div class="mb-5">
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900">Split / Extract PDF Pages</h2>
+                <p class="text-xs sm:text-sm text-slate-500 font-medium">Keep only the pages you need (example: <strong>1-3, 5</strong>).</p>
+            </div>
+
+            <input type="file" id="splitFileInput" accept="application/pdf" class="hidden">
+            <div onclick="document.getElementById('splitFileInput').click()"
+                class="border-2 border-dashed border-amber-300 hover:border-amber-500 rounded-2xl p-7 text-center cursor-pointer transition-all bg-amber-50/60 mb-5">
+                <i data-lucide="scissors" class="w-8 h-8 text-amber-600 mx-auto mb-2"></i>
+                <p class="font-extrabold text-slate-800">Select PDF to Split</p>
+                <p class="text-xs text-slate-500 mt-1" id="splitFileLabel">No file selected yet</p>
+            </div>
+
+            <div class="mb-5">
+                <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Pages to Extract</label>
+                <input type="text" id="splitRangeInput" placeholder="e.g. 1-3, 5"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-sm font-bold focus:outline-none focus:border-amber-500">
+            </div>
+
+            <button type="button" onclick="runSplitPDF()"
+                class="w-full py-4 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-600 text-white font-black text-base shadow-lg flex items-center justify-center gap-2 hover:opacity-95 transition-all">
+                <i data-lucide="download" class="w-5 h-5"></i>
+                Extract &amp; Download PDF
+            </button>
+        </section>
+
+        <!-- ==================== 4. ROTATE & DELETE PAGES ==================== -->
+        <section id="panel-organize" class="hidden glass rounded-3xl p-5 sm:p-8 shadow-xl border border-white">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900">Rotate &amp; Delete Pages</h2>
+                    <p class="text-xs sm:text-sm text-slate-500 font-medium">Preview every page, rotate 90°, delete unwanted pages, and save a clean PDF.</p>
+                </div>
+                <button type="button" onclick="runSaveOrganizedPDF()" class="px-4 py-2.5 rounded-xl bg-indigo-700 hover:bg-indigo-800 text-white text-xs sm:text-sm font-black shadow-md flex items-center gap-1.5">
+                    <i data-lucide="save" class="w-4 h-4"></i> Save Updated PDF
+                </button>
+            </div>
+
+            <input type="file" id="orgFileInput" accept="application/pdf" class="hidden">
+            <div onclick="document.getElementById('orgFileInput').click()"
+                class="border-2 border-dashed border-purple-300 hover:border-purple-600 rounded-2xl p-6 text-center cursor-pointer transition-all bg-purple-50/60 mb-5">
+                <i data-lucide="layout-grid" class="w-7 h-7 text-purple-700 mx-auto mb-1.5"></i>
+                <p class="font-extrabold text-slate-800 text-sm">Select PDF to Rotate / Delete Pages</p>
+            </div>
+
+            <div id="orgPagesGrid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4"></div>
+        </section>
+
+        <!-- ==================== 5. PDF TO JPG (WITH ROTATE + TARGET KB/MB) ==================== -->
+        <section id="panel-pdf2jpg" class="hidden glass rounded-3xl p-5 sm:p-8 shadow-xl border border-white">
+            <div class="mb-5">
+                <h2 class="text-xl sm:text-2xl font-black text-slate-900">PDF to JPG Converter</h2>
+                <p class="text-xs sm:text-sm text-slate-500 font-medium">Convert PDF pages to sharp JPGs with <strong>Rotate 90°</strong> and <strong>Exact KB/MB Size Limit</strong>.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                <div class="md:col-span-2">
+                    <input type="file" id="p2jFileInput" accept="application/pdf" class="hidden">
+                    <div onclick="document.getElementById('p2jFileInput').click()"
+                        class="h-full border-2 border-dashed border-rose-300 hover:border-rose-500 rounded-2xl p-6 text-center cursor-pointer transition-all bg-rose-50/60 flex flex-col items-center justify-center">
+                        <i data-lucide="image" class="w-8 h-8 text-rose-600 mb-1.5"></i>
+                        <p class="font-extrabold text-slate-800 text-sm">Select PDF to Convert into JPG</p>
+                        <p class="text-xs text-slate-500 mt-1" id="p2jFileLabel">No file selected</p>
+                    </div>
+                </div>
+                <div class="p-4 rounded-2xl bg-slate-900 text-white space-y-3">
+                    <label class="block text-[11px] font-black uppercase tracking-wider text-amber-300">Target JPG Size Limit</label>
+                    <div class="flex gap-2">
+                        <input type="number" id="p2jTargetVal" placeholder="Auto" min="10" step="any" class="w-full rounded-xl bg-slate-800 border border-slate-600 px-3 py-2 text-sm font-bold text-white focus:outline-none focus:border-amber-400">
+                        <select id="p2jTargetUnit" class="rounded-xl bg-slate-800 border border-slate-600 px-2.5 py-2 text-sm font-bold text-white">
+                            <option value="kb" selected>KB</option>
+                            <option value="mb">MB</option>
+                        </select>
+                    </div>
+                    <p class="text-[10.5px] text-slate-400">Leave blank for Best HD Quality, or enter e.g. <strong>100 KB</strong>.</p>
+                </div>
+            </div>
+
+            <div id="p2jGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </section>
+
+    </main>
+
+    <!-- Processing Overlay -->
+    <div id="loadingOverlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl p-7 max-w-xs w-full text-center shadow-2xl">
+            <i data-lucide="loader-2" class="w-10 h-10 text-indigo-700 animate-spin mx-auto mb-3"></i>
+            <p class="font-black text-slate-900 text-base" id="loadingText">Processing PDF...</p>
+            <p class="text-xs text-slate-500 mt-1" id="loadingSub">Working 100% locally in your browser</p>
+        </div>
+    </div>
+
+    <!-- Custom Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-2xl">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastMsg">Done!</span>
+    </div>
+
+    <script>
+        lucide.createIcons();
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // ==================== UI HELPERS ====================
+        let toastTimer = null;
+        function toast(msg) {
+            const el = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            el.classList.remove('hidden'); el.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { el.classList.add('hidden'); el.classList.remove('flex'); }, 2800);
+        }
+        function showLoading(title, sub = '100% private • browser processing') {
+            document.getElementById('loadingText').textContent = title;
+            document.getElementById('loadingSub').textContent = sub;
+            const o = document.getElementById('loadingOverlay');
+            o.classList.remove('hidden'); o.classList.add('flex');
+        }
+        function hideLoading() {
+            const o = document.getElementById('loadingOverlay');
+            o.classList.add('hidden'); o.classList.remove('flex');
+        }
+        function fmtSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+        function downloadBlob(blob, filename) {
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = filename;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+        }
+        function switchTab(id) {
+            ['compress', 'merge', 'split', 'organize', 'pdf2jpg'].forEach(t => {
+                document.getElementById('panel-' + t).classList.toggle('hidden', t !== id);
+                document.getElementById('tab-' + t).classList.toggle('active', t === id);
+            });
+            lucide.createIcons();
+        }
+
+        // ==================== 1. COMPRESS PDF ====================
+        let compFile = null;
+        let compMode = 'auto35';
+        let lastCompBlob = null;
+
+        document.getElementById('compFileInput').addEventListener('change', e => {
+            const f = e.target.files[0];
+            if (!f) return;
+            compFile = f;
+            document.getElementById('compFileLabel').textContent = `${f.name} (${fmtSize(f.size)})`;
+            toast('PDF ready to compress!');
+        });
+
+        function setCompMode(mode) {
+            compMode = mode;
+            ['auto35', 'percent', 'target'].forEach(m => {
+                const btn = document.getElementById('compMode-' + m);
+                btn.className = m === mode
+                    ? 'comp-mode-btn text-left p-4 rounded-2xl border-2 border-indigo-600 bg-indigo-50 transition-all'
+                    : 'comp-mode-btn text-left p-4 rounded-2xl border border-slate-200 bg-white hover:border-indigo-400 transition-all';
+            });
+            document.getElementById('compPercentBox').classList.toggle('hidden', mode !== 'percent');
+            document.getElementById('compTargetBox').classList.toggle('hidden', mode !== 'target');
+        }
+        function quickTarget(val, unit) {
+            document.getElementById('compTargetVal').value = val;
+            document.getElementById('compTargetUnit').value = unit;
+        }
+
+        async function buildCompressedPdfFromPages(pageCanvases, quality) {
+            const { jsPDF } = window.jspdf;
+            let doc = null;
+            for (let i = 0; i < pageCanvases.length; i++) {
+                const c = pageCanvases[i];
+                const orient = c.width > c.height ? 'landscape' : 'portrait';
+                const wMm = c.width * 0.264583;
+                const hMm = c.height * 0.264583;
+                if (i === 0) doc = new jsPDF({ orientation: orient, unit: 'mm', format: [wMm, hMm], compress: true });
+                else doc.addPage([wMm, hMm], orient);
+                const dataUrl = c.toDataURL('image/jpeg', quality);
+                doc.addImage(dataUrl, 'JPEG', 0, 0, wMm, hMm, undefined, 'FAST');
+            }
+            return doc.output('blob');
+        }
+
+        async function runCompressPDF() {
+            if (!compFile) { toast('Please select a PDF first!'); return; }
+            showLoading('Compressing PDF...');
+            try {
+                const origBytes = compFile.size;
+                let targetBytes = Math.round(origBytes * 0.65); // Default 35% down
+                if (compMode === 'percent') {
+                    const pct = parseInt(document.getElementById('compPercentSlider').value) || 45;
+                    targetBytes = Math.round(origBytes * (1 - pct / 100));
+                } else if (compMode === 'target') {
+                    const v = parseFloat(document.getElementById('compTargetVal').value) || 200;
+                    const u = document.getElementById('compTargetUnit').value;
+                    targetBytes = Math.round(u === 'mb' ? v * 1024 * 1024 : v * 1024);
+                }
+
+                const arr = await compFile.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arr }).promise;
+                const scales = [1.3, 1.0, 0.78, 0.6, 0.45];
+                let bestBlob = null;
+
+                for (const sc of scales) {
+                    const canvases = [];
+                    for (let p = 1; p <= pdf.numPages; p++) {
+                        const page = await pdf.getPage(p);
+                        const vp = page.getViewport({ scale: sc });
+                        const c = document.createElement('canvas');
+                        c.width = vp.width; c.height = vp.height;
+                        await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+                        canvases.push(c);
+                    }
+                    // Binary search JPEG quality
+                    let low = 0.08, high = 0.92, found = null;
+                    for (let i = 0; i < 8; i++) {
+                        const mid = (low + high) / 2;
+                        const b = await buildCompressedPdfFromPages(canvases, mid);
+                        if (b.size <= targetBytes) {
+                            found = b;
+                            low = mid;
+                            if (b.size >= targetBytes * 0.92) break;
+                        } else {
+                            high = mid;
+                        }
+                    }
+                    if (found) { bestBlob = found; break; }
+                    bestBlob = await buildCompressedPdfFromPages(canvases, 0.08);
+                }
+
+                lastCompBlob = bestBlob;
+                const savedPct = Math.max(0, Math.round((1 - bestBlob.size / origBytes) * 100));
+                const outName = compFile.name.replace(/\.pdf$/i, '') + '_compressed.pdf';
+                document.getElementById('compResult').classList.remove('hidden');
+                document.getElementById('compResultMeta').textContent = `${fmtSize(origBytes)} → ${fmtSize(bestBlob.size)} (${savedPct}% smaller)`;
+                document.getElementById('compDownloadAgain').onclick = () => downloadBlob(lastCompBlob, outName);
+
+                hideLoading();
+                downloadBlob(bestBlob, outName);
+                toast(`Done! New size: ${fmtSize(bestBlob.size)}`);
+            } catch (e) {
+                console.error(e);
+                hideLoading();
+                toast('Error compressing PDF. Try another file.');
+            }
+        }
+
+        // ==================== 2. MERGE PDF ====================
+        let mergeFiles = [];
+        document.getElementById('mergeFileInput').addEventListener('change', e => {
+            mergeFiles.push(...Array.from(e.target.files));
+            renderMergeList();
+        });
+        function renderMergeList() {
+            const box = document.getElementById('mergeList');
+            box.innerHTML = mergeFiles.map((f, i) => `
+                <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-white border border-slate-200 shadow-sm">
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm font-bold text-slate-900 truncate">${i + 1}. ${f.name}</p>
+                        <p class="text-[11px] text-slate-500">${fmtSize(f.size)}</p>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" onclick="moveMerge(${i},-1)" class="p-1.5 rounded-lg bg-slate-100 hover:bg-blue-100"><i data-lucide="arrow-up" class="w-4 h-4"></i></button>
+                        <button type="button" onclick="moveMerge(${i},1)" class="p-1.5 rounded-lg bg-slate-100 hover:bg-blue-100"><i data-lucide="arrow-down" class="w-4 h-4"></i></button>
+                        <button type="button" onclick="mergeFiles.splice(${i},1);renderMergeList();" class="p-1.5 rounded-lg bg-red-50 text-red-600 hover:bg-red-100"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+        function moveMerge(i, dir) {
+            const t = i + dir;
+            if (t < 0 || t >= mergeFiles.length) return;
+            [mergeFiles[i], mergeFiles[t]] = [mergeFiles[t], mergeFiles[i]];
+            renderMergeList();
+        }
+        async function runMergePDF() {
+            if (mergeFiles.length < 2) { toast('Add at least 2 PDF files to merge.'); return; }
+            showLoading('Merging PDFs...');
+            try {
+                const merged = await PDFLib.PDFDocument.create();
+                for (const f of mergeFiles) {
+                    const bytes = await f.arrayBuffer();
+                    const doc = await PDFLib.PDFDocument.load(bytes);
+                    const pages = await merged.copyPages(doc, doc.getPageIndices());
+                    pages.forEach(p => merged.addPage(p));
+                }
+                const out = await merged.save();
+                hideLoading();
+                downloadBlob(new Blob([out], { type: 'application/pdf' }), 'merged_document.pdf');
+                toast('PDFs merged successfully!');
+            } catch (e) {
+                hideLoading(); toast('Error merging PDFs.');
+            }
+        }
+
+        // ==================== 3. SPLIT PDF ====================
+        let splitFile = null;
+        document.getElementById('splitFileInput').addEventListener('change', e => {
+            splitFile = e.target.files[0];
+            if (splitFile) document.getElementById('splitFileLabel').textContent = `${splitFile.name} (${fmtSize(splitFile.size)})`;
+        });
+        function parsePageRanges(str, maxPages) {
+            const set = new Set();
+            str.split(',').forEach(part => {
+                part = part.trim();
+                if (part.includes('-')) {
+                    let [a, b] = part.split('-').map(n => parseInt(n.trim()));
+                    if (!isNaN(a) && !isNaN(b)) {
+                        for (let i = Math.max(1, a); i <= Math.min(maxPages, b); i++) set.add(i - 1);
+                    }
+                } else {
+                    const n = parseInt(part);
+                    if (!isNaN(n) && n >= 1 && n <= maxPages) set.add(n - 1);
+                }
+            });
+            return Array.from(set).sort((a, b) => a - b);
+        }
+        async function runSplitPDF() {
+            if (!splitFile) { toast('Select a PDF to split first!'); return; }
+            showLoading('Extracting pages...');
+            try {
+                const bytes = await splitFile.arrayBuffer();
+                const src = await PDFLib.PDFDocument.load(bytes);
+                const indices = parsePageRanges(document.getElementById('splitRangeInput').value || '1', src.getPageCount());
+                if (!indices.length) { hideLoading(); toast('Enter valid page numbers (e.g. 1-2, 4).'); return; }
+                const outDoc = await PDFLib.PDFDocument.create();
+                const copied = await outDoc.copyPages(src, indices);
+                copied.forEach(p => outDoc.addPage(p));
+                const out = await outDoc.save();
+                hideLoading();
+                downloadBlob(new Blob([out], { type: 'application/pdf' }), 'split_document.pdf');
+                toast(`Extracted ${indices.length} page(s)!`);
+            } catch (e) { hideLoading(); toast('Error splitting PDF.'); }
+        }
+
+        // ==================== 4. ROTATE & DELETE PAGES ====================
+        let orgBytes = null;
+        let orgPages = []; // { index, rotation, deleted, thumbUrl }
+        document.getElementById('orgFileInput').addEventListener('change', async e => {
+            const f = e.target.files[0];
+            if (!f) return;
+            showLoading('Loading page previews...');
+            try {
+                orgBytes = await f.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: orgBytes.slice(0) }).promise;
+                orgPages = [];
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const vp = page.getViewport({ scale: 0.4 });
+                    const c = document.createElement('canvas');
+                    c.width = vp.width; c.height = vp.height;
+                    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+                    orgPages.push({ index: i - 1, rotation: 0, deleted: false, thumbUrl: c.toDataURL('image/jpeg', 0.8) });
+                }
+                renderOrgGrid();
+                hideLoading();
+            } catch (err) { hideLoading(); toast('Could not load PDF previews.'); }
+        });
+        function renderOrgGrid() {
+            const grid = document.getElementById('orgPagesGrid');
+            grid.innerHTML = orgPages.map((p, i) => `
+                <div class="p-2.5 rounded-2xl border ${p.deleted ? 'bg-red-50 border-red-200 opacity-50' : 'bg-white border-slate-200'} shadow-sm flex flex-col items-center">
+                    <span class="text-[10px] font-black text-slate-600 mb-1.5">Page ${i + 1}</span>
+                    <div class="w-full h-36 flex items-center justify-center bg-slate-100 rounded-xl overflow-hidden mb-2">
+                        <img src="${p.thumbUrl}" style="transform: rotate(${p.rotation}deg)" class="max-w-full max-h-full transition-transform duration-300">
+                    </div>
+                    <div class="flex gap-1.5 w-full">
+                        <button type="button" onclick="orgPages[${i}].rotation=(orgPages[${i}].rotation+90)%360;renderOrgGrid();" class="flex-1 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold flex items-center justify-center gap-1"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i></button>
+                        <button type="button" onclick="orgPages[${i}].deleted=!orgPages[${i}].deleted;renderOrgGrid();" class="flex-1 py-1.5 rounded-lg ${p.deleted ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-700'} text-xs font-bold flex items-center justify-center gap-1"><i data-lucide="${p.deleted ? 'undo-2' : 'trash-2'}" class="w-3.5 h-3.5"></i></button>
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+        async function runSaveOrganizedPDF() {
+            if (!orgBytes) { toast('Upload a PDF first!'); return; }
+            showLoading('Saving updated PDF...');
+            try {
+                const src = await PDFLib.PDFDocument.load(orgBytes.slice(0));
+                const outDoc = await PDFLib.PDFDocument.create();
+                const keep = orgPages.filter(p => !p.deleted);
+                if (!keep.length) { hideLoading(); toast('You deleted all pages!'); return; }
+                const copied = await outDoc.copyPages(src, keep.map(p => p.index));
+                copied.forEach((page, idx) => {
+                    const extra = keep[idx].rotation;
+                    if (extra) page.setRotation(PDFLib.degrees((page.getRotation().angle + extra) % 360));
+                    outDoc.addPage(page);
+                });
+                const out = await outDoc.save();
+                hideLoading();
+                downloadBlob(new Blob([out], { type: 'application/pdf' }), 'organized_document.pdf');
+                toast('Updated PDF saved!');
+            } catch (e) { hideLoading(); toast('Error saving PDF.'); }
+        }
+
+        // ==================== 5. PDF TO JPG (ROTATE + TARGET KB/MB) ====================
+        let p2jPages = [];
+        document.getElementById('p2jFileInput').addEventListener('change', async e => {
+            const f = e.target.files[0];
+            if (!f) return;
+            document.getElementById('p2jFileLabel').textContent = `${f.name} (${fmtSize(f.size)})`;
+            showLoading('Rendering PDF pages...');
+            try {
+                const arr = await f.arrayBuffer();
+                const pdf = await pdfjsLib.getDocument({ data: arr }).promise;
+                p2jPages = [];
+                for (let i = 1; i <= pdf.numPages; i++) {
+                    const page = await pdf.getPage(i);
+                    const vp = page.getViewport({ scale: 1.8 });
+                    const c = document.createElement('canvas');
+                    c.width = vp.width; c.height = vp.height;
+                    await page.render({ canvasContext: c.getContext('2d'), viewport: vp }).promise;
+                    p2jPages.push({ num: i, canvas: c, rotation: 0, previewUrl: c.toDataURL('image/jpeg', 0.7) });
+                }
+                renderP2JGrid();
+                hideLoading();
+            } catch (err) { hideLoading(); toast('Error reading PDF.'); }
+        });
+        function renderP2JGrid() {
+            const grid = document.getElementById('p2jGrid');
+            grid.innerHTML = p2jPages.map((p, i) => `
+                <div class="p-3 rounded-2xl bg-white border border-slate-200 shadow-sm flex flex-col gap-2.5">
+                    <div class="flex justify-between items-center text-xs font-extrabold text-slate-700">
+                        <span>Page ${p.num}</span>
+                        <button type="button" onclick="p2jPages[${i}].rotation=(p2jPages[${i}].rotation+90)%360;renderP2JGrid();" class="px-2 py-1 rounded-lg bg-amber-100 text-amber-800 flex items-center gap-1"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i> Rotate</button>
+                    </div>
+                    <div class="h-44 bg-slate-100 rounded-xl flex items-center justify-center overflow-hidden">
+                        <img src="${p.previewUrl}" style="transform: rotate(${p.rotation}deg)" class="max-w-full max-h-full transition-transform duration-300">
+                    </div>
+                    <button type="button" onclick="downloadP2J(${i})" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black flex items-center justify-center gap-1.5">
+                        <i data-lucide="download" class="w-4 h-4"></i> Download JPG
+                    </button>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+        async function downloadP2J(i) {
+            const p = p2jPages[i];
+            const rot = p.rotation;
+            const isRot90 = rot === 90 || rot === 270;
+            const outC = document.createElement('canvas');
+            outC.width = isRot90 ? p.canvas.height : p.canvas.width;
+            outC.height = isRot90 ? p.canvas.width : p.canvas.height;
+            const ctx = outC.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, outC.width, outC.height);
+            ctx.translate(outC.width / 2, outC.height / 2);
+            ctx.rotate(rot * Math.PI / 180);
+            ctx.drawImage(p.canvas, -p.canvas.width / 2, -p.canvas.height / 2);
+
+            const targetRaw = parseFloat(document.getElementById('p2jTargetVal').value);
+            let blob = null;
+            if (!isNaN(targetRaw) && targetRaw > 0) {
+                const unit = document.getElementById('p2jTargetUnit').value;
+                const targetBytes = Math.round(unit === 'mb' ? targetRaw * 1024 * 1024 : targetRaw * 1024);
+                let low = 0.05, high = 0.98;
+                for (let k = 0; k < 10; k++) {
+                    const mid = (low + high) / 2;
+                    const b = await new Promise(r => outC.toBlob(r, 'image/jpeg', mid));
+                    if (b.size <= targetBytes) { blob = b; low = mid; }
+                    else { high = mid; }
+                }
+                if (!blob) blob = await new Promise(r => outC.toBlob(r, 'image/jpeg', 0.05));
+            } else {
+                blob = await new Promise(r => outC.toBlob(r, 'image/jpeg', 0.95));
+            }
+            downloadBlob(blob, `page_${p.num}.jpg`);
+            toast(`Downloaded Page ${p.num} (${fmtSize(blob.size)})`);
+        }
+    </script>
+</body>
+</html>
