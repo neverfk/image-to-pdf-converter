@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- Primary SEO Meta Tags -->
+    <title>Free Resume / CV Maker (No Watermark, No Login, Instant PDF) | @gdstomts.daily</title>
+    <meta name="description" content="Create a professional, ATS-friendly Resume or CV online for free. No login, no watermark, live A4 preview, optional photo, 3 modern templates, and instant crisp PDF download.">
+    <meta name="keywords" content="free resume maker no watermark, free cv builder online, resume maker pdf free download, ats friendly resume builder, no login resume maker, fresher resume format india">
+    <meta name="author" content="@gdstomts.daily">
+    <meta name="robots" content="index, follow">
+
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --accent: #1e3a8a;
+            --accent-light: #eff6ff;
+        }
+
+        body {
+            background: #f1f5f9;
+            font-family: 'Inter', system-ui, sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Crisp A4 Paper Preview */
+        .a4-paper {
+            width: 210mm;
+            min-height: 297mm;
+            background: #ffffff;
+            color: #1e293b;
+            box-shadow: 0 20px 50px -15px rgba(15, 23, 42, 0.2);
+            margin: 0 auto;
+            box-sizing: border-box;
+            position: relative;
+        }
+
+        /* Responsive Preview Scaling for smaller screens */
+        @media screen and (max-width: 1280px) {
+            .preview-scale-wrap {
+                overflow-x: auto;
+                padding-bottom: 16px;
+            }
+            .a4-paper {
+                transform-origin: top left;
+            }
+        }
+
+        /* Custom Scrollbar for Editor */
+        .editor-scroll::-webkit-scrollbar {
+            width: 6px;
+        }
+        .editor-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 999px;
+        }
+
+        /* Template Specific Helpers */
+        .accent-text { color: var(--accent); }
+        .accent-bg { background-color: var(--accent); }
+        .accent-border { border-color: var(--accent); }
+        .accent-bg-soft { background-color: var(--accent-light); }
+
+        /* Print / Save as Crisp ATS-Readable PDF */
+        @page {
+            size: A4 portrait;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                background: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .print-only-container {
+                display: block !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .preview-scale-wrap {
+                overflow: visible !important;
+                padding: 0 !important;
+            }
+            .a4-paper {
+                width: 210mm !important;
+                min-height: 297mm !important;
+                box-shadow: none !important;
+                margin: 0 !important;
+                border: none !important;
+                border-radius: 0 !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased">
+
+    <!-- Top Navigation Bar (Hidden on Print) -->
+    <header class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-900 to-indigo-600 flex items-center justify-center shadow-md">
+                    <i data-lucide="file-text" class="w-5 h-5 text-white"></i>
+                </div>
+                <div class="leading-tight">
+                    <span class="block text-sm sm:text-base font-black text-slate-900">Free Resume / CV Maker</span>
+                    <span class="block text-[10px] font-bold text-emerald-600 uppercase tracking-wider">100% Free • No Watermark • No Login</span>
+                </div>
+            </div>
+
+            <!-- Template & Color Quick Controls -->
+            <div class="hidden md:flex items-center gap-3">
+                <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                    <button type="button" onclick="setTemplate('modern')" id="tplBtn-modern" class="tpl-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm">Modern</button>
+                    <button type="button" onclick="setTemplate('classic')" id="tplBtn-classic" class="tpl-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">Classic</button>
+                    <button type="button" onclick="setTemplate('sidebar')" id="tplBtn-sidebar" class="tpl-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900">Sidebar</button>
+                </div>
+
+                <!-- Color Theme Dots -->
+                <div class="flex items-center gap-1.5 px-2">
+                    <button type="button" onclick="setAccent('#1e3a8a', '#eff6ff')" title="Navy Blue" class="w-6 h-6 rounded-full bg-[#1e3a8a] border-2 border-white ring-1 ring-slate-300 hover:scale-110 transition-transform"></button>
+                    <button type="button" onclick="setAccent('#0f766e', '#f0fdfa')" title="Teal Green" class="w-6 h-6 rounded-full bg-[#0f766e] border-2 border-white ring-1 ring-slate-300 hover:scale-110 transition-transform"></button>
+                    <button type="button" onclick="setAccent('#991b1b', '#fef2f2')" title="Crimson Red" class="w-6 h-6 rounded-full bg-[#991b1b] border-2 border-white ring-1 ring-slate-300 hover:scale-110 transition-transform"></button>
+                    <button type="button" onclick="setAccent('#334155', '#f8fafc')" title="Executive Slate" class="w-6 h-6 rounded-full bg-[#334155] border-2 border-white ring-1 ring-slate-300 hover:scale-110 transition-transform"></button>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="loadSampleData()" title="Fill Sample Resume"
+                    class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition-colors">
+                    <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
+                    Sample
+                </button>
+                <button type="button" onclick="resetForm()" title="Clear All Fields"
+                    class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold border border-red-200 transition-colors">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Clear</span>
+                </button>
+                <button type="button" onclick="downloadResumePDF()"
+                    class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-900 to-indigo-700 hover:from-blue-800 hover:to-indigo-600 text-white text-xs sm:text-sm font-black shadow-lg active:scale-95 transition-all">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    Download PDF
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Template & Color Bar -->
+        <div class="md:hidden px-4 pb-2.5 flex items-center justify-between gap-2 overflow-x-auto">
+            <div class="flex items-center gap-1 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <button type="button" onclick="setTemplate('modern')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white text-slate-900 shadow-sm">Modern</button>
+                <button type="button" onclick="setTemplate('classic')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600">Classic</button>
+                <button type="button" onclick="setTemplate('sidebar')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600">Sidebar</button>
+            </div>
+            <div class="flex items-center gap-1.5">
+                <button type="button" onclick="setAccent('#1e3a8a', '#eff6ff')" class="w-5 h-5 rounded-full bg-[#1e3a8a] ring-1 ring-slate-300"></button>
+                <button type="button" onclick="setAccent('#0f766e', '#f0fdfa')" class="w-5 h-5 rounded-full bg-[#0f766e] ring-1 ring-slate-300"></button>
+                <button type="button" onclick="setAccent('#991b1b', '#fef2f2')" class="w-5 h-5 rounded-full bg-[#991b1b] ring-1 ring-slate-300"></button>
+                <button type="button" onclick="setAccent('#334155', '#f8fafc')" class="w-5 h-5 rounded-full bg-[#334155] ring-1 ring-slate-300"></button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <div class="print-only-container max-w-[1600px] mx-auto px-3 sm:px-6 py-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- ==================== LEFT: RESUME EDITOR FORM ==================== -->
+        <aside class="no-print lg:col-span-5 xl:col-span-4 space-y-4 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto editor-scroll pr-0.5">
+
+            <!-- Tip Banner -->
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-4 py-3 text-xs text-emerald-900 flex items-start gap-2.5">
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"></i>
+                <div>
+                    <strong class="font-extrabold">Auto-Save &amp; Crisp ATS PDF:</strong> Your details stay private on your device. Click <strong>Download PDF</strong> and choose <em>"Save as PDF"</em> (Paper: A4, Margins: None, Background graphics: ON).
+                </div>
+            </div>
+
+            <!-- 1. Personal Info + Photo -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                <h2 class="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-blue-100 text-blue-900 flex items-center justify-center"><i data-lucide="user" class="w-3.5 h-3.5"></i></span>
+                    Personal Information
+                </h2>
+
+                <!-- Optional Photo Upload -->
+                <div class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                    <div id="editorPhotoPreview" class="w-12 h-12 rounded-xl bg-slate-200 overflow-hidden flex items-center justify-center shrink-0">
+                        <i data-lucide="camera" class="w-5 h-5 text-slate-400"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <p class="text-xs font-bold text-slate-800">Profile Photo (Optional)</p>
+                        <div class="flex items-center gap-2 mt-1">
+                            <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handlePhotoUpload(event)">
+                            <button type="button" onclick="document.getElementById('photoInput').click()" class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-bold text-slate-700 hover:bg-slate-100">Upload</button>
+                            <button type="button" onclick="removePhoto()" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-red-600 hover:bg-red-50">Remove</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Full Name</label>
+                        <input type="text" id="inpName" oninput="syncAndRender()" placeholder="Rahul Sharma" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:border-blue-800">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Job Title / Headline</label>
+                        <input type="text" id="inpTitle" oninput="syncAndRender()" placeholder="Software Developer / Fresher" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:border-blue-800">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Email</label>
+                        <input type="email" id="inpEmail" oninput="syncAndRender()" placeholder="rahul@example.com" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:border-blue-800">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">Phone</label>
+                        <input type="text" id="inpPhone" oninput="syncAndRender()" placeholder="+91 98765 43210" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:border-blue-800">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">City, State</label>
+                        <input type="text" id="inpLocation" oninput="syncAndRender()" placeholder="Ludhiana, Punjab" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:border-blue-800">
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-600 mb-1">LinkedIn / Portfolio</label>
+                        <input type="text" id="inpLink" oninput="syncAndRender()" placeholder="linkedin.com/in/rahul" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:border-blue-800">
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. Career Objective / Summary -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+                <h2 class="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center"><i data-lucide="align-left" class="w-3.5 h-3.5"></i></span>
+                    Professional Summary / Objective
+                </h2>
+                <textarea id="inpSummary" rows="3" oninput="syncAndRender()" placeholder="Brief 2-3 lines about your strengths, experience, and career goal..." class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium leading-relaxed focus:outline-none focus:border-blue-800"></textarea>
+            </div>
+
+            <!-- 3. Work Experience -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-indigo-100 text-indigo-800 flex items-center justify-center"><i data-lucide="briefcase" class="w-3.5 h-3.5"></i></span>
+                        Experience / Internships
+                    </h2>
+                    <button type="button" onclick="addExperience()" class="text-[11px] font-extrabold text-blue-800 hover:underline flex items-center gap-1">
+                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add
+                    </button>
+                </div>
+                <div id="expEditorList" class="space-y-3"></div>
+            </div>
+
+            <!-- 4. Education -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center"><i data-lucide="graduation-cap" class="w-3.5 h-3.5"></i></span>
+                        Education
+                    </h2>
+                    <button type="button" onclick="addEducation()" class="text-[11px] font-extrabold text-blue-800 hover:underline flex items-center gap-1">
+                        <i data-lucide="plus-circle" class="w-3.5 h-3.5"></i> Add
+                    </button>
+                </div>
+                <div id="eduEditorList" class="space-y-3"></div>
+            </div>
+
+            <!-- 5. Skills, Languages & Certifications -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-3">
+                <h2 class="text-xs font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-purple-100 text-purple-800 flex items-center justify-center"><i data-lucide="award" class="w-3.5 h-3.5"></i></span>
+                    Skills, Languages &amp; Certifications
+                </h2>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Skills (comma separated)</label>
+                    <input type="text" id="inpSkills" oninput="syncAndRender()" placeholder="MS Excel, HTML, CSS, Communication, Teamwork" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:border-blue-800">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Languages Known</label>
+                    <input type="text" id="inpLanguages" oninput="syncAndRender()" placeholder="English, Hindi, Punjabi" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-semibold focus:outline-none focus:border-blue-800">
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Certifications / Achievements (one per line)</label>
+                    <textarea id="inpCerts" rows="2" oninput="syncAndRender()" placeholder="CCC Computer Course - NIELIT (2025)" class="w-full rounded-xl border border-slate-300 px-3 py-2 text-xs font-medium focus:outline-none focus:border-blue-800"></textarea>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ==================== RIGHT: LIVE A4 PREVIEW ==================== -->
+        <main class="lg:col-span-7 xl:col-span-8">
+            <div class="preview-scale-wrap">
+                <div id="resumePaper" class="a4-paper">
+                    <!-- Dynamic Resume HTML Rendered Here -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Custom Toast -->
+    <div id="toastBox" class="no-print fixed bottom-5 right-5 z-50 hidden items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs font-bold shadow-2xl">
+        <i data-lucide="check-circle" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toastText">Saved!</span>
+    </div>
+
+    <script>
+        lucide.createIcons();
+
+        // ==================== APPLICATION STATE ====================
+        const STORAGE_KEY = 'gdstomts_resume_builder_v1';
+
+        let state = {
+            template: 'modern',
+            accent: '#1e3a8a',
+            accentLight: '#eff6ff',
+            photo: '',
+            name: 'RAHUL KUMAR',
+            title: 'Graduate Trainee & Office Associate',
+            email: 'rahul.kumar@email.com',
+            phone: '+91 98765 43210',
+            location: 'Ludhiana, Punjab',
+            link: 'linkedin.com/in/rahulkumar',
+            summary: 'Detail-oriented and motivated graduate with strong skills in computer applications, data entry, and customer communication. Seeking a responsible position where I can contribute to organizational growth while continuously upgrading my skills.',
+            experience: [
+                {
+                    role: 'Office Assistant (Intern)',
+                    company: 'ABC Logistics Pvt. Ltd.',
+                    period: 'Jan 2025 – Dec 2025',
+                    details: 'Managed daily spreadsheets and customer records in MS Excel.\nPrepared weekly status reports and handled incoming email queries.\nAssisted team in digitizing 500+ physical files accurately.'
+                }
+            ],
+            education: [
+                {
+                    degree: 'Bachelor of Arts (B.A.)',
+                    school: 'Panjab University, Chandigarh',
+                    year: '2022 – 2025',
+                    score: '74% First Division'
+                },
+                {
+                    degree: 'Higher Secondary (12th)',
+                    school: 'CBSE Board School',
+                    year: '2022',
+                    score: '82%'
+                }
+            ],
+            skills: 'MS Word, MS Excel, Typing (40 WPM), Email Handling, Data Entry, Customer Support, Time Management',
+            languages: 'English, Hindi, Punjabi',
+            certs: 'Diploma in Computer Applications (DCA) – 2024\nCCC Computer Certificate – NIELIT'
+        };
+
+        // ==================== TOAST HELPER ====================
+        let toastTimer = null;
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastText').textContent = msg;
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => { box.classList.add('hidden'); box.classList.remove('flex'); }, 2600);
+        }
+
+        // ==================== SAFE HTML ESCAPE ====================
+        function esc(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // ==================== TEMPLATE & ACCENT CONTROLS ====================
+        function setTemplate(tpl) {
+            state.template = tpl;
+            ['modern', 'classic', 'sidebar'].forEach(t => {
+                const btn = document.getElementById('tplBtn-' + t);
+                if (btn) {
+                    btn.className = t === tpl
+                        ? 'tpl-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-900 shadow-sm'
+                        : 'tpl-btn px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900';
+                }
+            });
+            saveState();
+            renderResume();
+        }
+
+        function setAccent(hex, lightHex) {
+            state.accent = hex;
+            state.accentLight = lightHex;
+            document.documentElement.style.setProperty('--accent', hex);
+            document.documentElement.style.setProperty('--accent-light', lightHex);
+            saveState();
+            renderResume();
+        }
+
+        // ==================== PHOTO UPLOAD ====================
+        function handlePhotoUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                state.photo = ev.target.result;
+                updatePhotoPreview();
+                saveState();
+                renderResume();
+                showToast('Profile photo added!');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removePhoto() {
+            state.photo = '';
+            updatePhotoPreview();
+            saveState();
+            renderResume();
+        }
+
+        function updatePhotoPreview() {
+            const box = document.getElementById('editorPhotoPreview');
+            if (state.photo) {
+                box.innerHTML = `<img src="${state.photo}" class="w-full h-full object-cover" alt="Profile">`;
+            } else {
+                box.innerHTML = `<i data-lucide="camera" class="w-5 h-5 text-slate-400"></i>`;
+                lucide.createIcons();
+            }
+        }
+
+        // ==================== DYNAMIC LIST EDITORS ====================
+        function renderExpEditor() {
+            const list = document.getElementById('expEditorList');
+            list.innerHTML = state.experience.map((item, i) => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 relative">
+                    <button type="button" onclick="removeExperience(${i})" class="absolute top-2 right-2 text-red-500 hover:text-red-700" title="Remove">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                    <input type="text" value="${esc(item.role)}" oninput="updateExp(${i}, 'role', this.value)" placeholder="Job Role / Title" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold pr-7">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" value="${esc(item.company)}" oninput="updateExp(${i}, 'company', this.value)" placeholder="Company Name" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold">
+                        <input type="text" value="${esc(item.period)}" oninput="updateExp(${i}, 'period', this.value)" placeholder="2024 – 2025" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold">
+                    </div>
+                    <textarea rows="3" oninput="updateExp(${i}, 'details', this.value)" placeholder="One bullet point per line..." class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">${esc(item.details)}</textarea>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function addExperience() {
+            state.experience.push({ role: '', company: '', period: '', details: '' });
+            renderExpEditor();
+            saveState();
+            renderResume();
+        }
+        function removeExperience(i) {
+            state.experience.splice(i, 1);
+            renderExpEditor();
+            saveState();
+            renderResume();
+        }
+        function updateExp(i, key, val) {
+            state.experience[i][key] = val;
+            saveState();
+            renderResume();
+        }
+
+        function renderEduEditor() {
+            const list = document.getElementById('eduEditorList');
+            list.innerHTML = state.education.map((item, i) => `
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2 relative">
+                    <button type="button" onclick="removeEducation(${i})" class="absolute top-2 right-2 text-red-500 hover:text-red-700" title="Remove">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                    <input type="text" value="${esc(item.degree)}" oninput="updateEdu(${i}, 'degree', this.value)" placeholder="Degree / Course" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-bold pr-7">
+                    <input type="text" value="${esc(item.school)}" oninput="updateEdu(${i}, 'school', this.value)" placeholder="School / University" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold">
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" value="${esc(item.year)}" oninput="updateEdu(${i}, 'year', this.value)" placeholder="Year (e.g. 2025)" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold">
+                        <input type="text" value="${esc(item.score)}" oninput="updateEdu(${i}, 'score', this.value)" placeholder="CGPA / %" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold">
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function addEducation() {
+            state.education.push({ degree: '', school: '', year: '', score: '' });
+            renderEduEditor();
+            saveState();
+            renderResume();
+        }
+        function removeEducation(i) {
+            state.education.splice(i, 1);
+            renderEduEditor();
+            saveState();
+            renderResume();
+        }
+        function updateEdu(i, key, val) {
+            state.education[i][key] = val;
+            saveState();
+            renderResume();
+        }
+
+        // ==================== SYNC INPUTS & STORAGE ====================
+        function populateInputsFromState() {
+            document.getElementById('inpName').value = state.name;
+            document.getElementById('inpTitle').value = state.title;
+            document.getElementById('inpEmail').value = state.email;
+            document.getElementById('inpPhone').value = state.phone;
+            document.getElementById('inpLocation').value = state.location;
+            document.getElementById('inpLink').value = state.link;
+            document.getElementById('inpSummary').value = state.summary;
+            document.getElementById('inpSkills').value = state.skills;
+            document.getElementById('inpLanguages').value = state.languages;
+            document.getElementById('inpCerts').value = state.certs;
+            document.documentElement.style.setProperty('--accent', state.accent);
+            document.documentElement.style.setProperty('--accent-light', state.accentLight);
+            updatePhotoPreview();
+            renderExpEditor();
+            renderEduEditor();
+        }
+
+        function syncAndRender() {
+            state.name = document.getElementById('inpName').value;
+            state.title = document.getElementById('inpTitle').value;
+            state.email = document.getElementById('inpEmail').value;
+            state.phone = document.getElementById('inpPhone').value;
+            state.location = document.getElementById('inpLocation').value;
+            state.link = document.getElementById('inpLink').value;
+            state.summary = document.getElementById('inpSummary').value;
+            state.skills = document.getElementById('inpSkills').value;
+            state.languages = document.getElementById('inpLanguages').value;
+            state.certs = document.getElementById('inpCerts').value;
+            saveState();
+            renderResume();
+        }
+
+        function saveState() {
+            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        }
+
+        function loadSavedState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) state = Object.assign(state, JSON.parse(raw));
+            } catch (e) {}
+        }
+
+        function loadSampleData() {
+            localStorage.removeItem(STORAGE_KEY);
+            location.reload();
+        }
+
+        function resetForm() {
+            state.photo = '';
+            state.name = ''; state.title = ''; state.email = ''; state.phone = '';
+            state.location = ''; state.link = ''; state.summary = '';
+            state.experience = []; state.education = [];
+            state.skills = ''; state.languages = ''; state.certs = '';
+            populateInputsFromState();
+            saveState();
+            renderResume();
+            showToast('Cleared all fields!');
+        }
+
+        // ==================== RESUME RENDER ENGINE ====================
+        function renderBullets(text) {
+            const lines = (text || '').split('\n').map(l => l.trim()).filter(Boolean);
+            if (!lines.length) return '';
+            return `<ul class="list-disc pl-4 mt-1.5 space-y-1 text-[11px] leading-relaxed text-slate-700">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+        }
+
+        function renderSkillPills(skillsStr) {
+            const list = (skillsStr || '').split(',').map(s => s.trim()).filter(Boolean);
+            if (!list.length) return '';
+            return `<div class="flex flex-wrap gap-1.5">${list.map(s => `<span class="px-2.5 py-1 rounded-md text-[10.5px] font-bold accent-bg-soft accent-text border border-slate-200">${esc(s)}</span>`).join('')}</div>`;
+        }
+
+        function renderCertList(certsStr) {
+            const lines = (certsStr || '').split('\n').map(l => l.trim()).filter(Boolean);
+            if (!lines.length) return '';
+            return `<ul class="list-disc pl-4 space-y-1 text-[11px] text-slate-700">${lines.map(l => `<li>${esc(l)}</li>`).join('')}</ul>`;
+        }
+
+        function renderResume() {
+            const paper = document.getElementById('resumePaper');
+            const name = esc(state.name || 'YOUR NAME');
+            const title = esc(state.title || 'Professional Title');
+
+            const contacts = [
+                state.email ? `<span>✉ ${esc(state.email)}</span>` : '',
+                state.phone ? `<span>📞 ${esc(state.phone)}</span>` : '',
+                state.location ? `<span>📍 ${esc(state.location)}</span>` : '',
+                state.link ? `<span>🔗 ${esc(state.link)}</span>` : ''
+            ].filter(Boolean);
+
+            const expHTML = state.experience.filter(e => e.role || e.company).map(e => `
+                <div class="mb-3.5">
+                    <div class="flex justify-between items-baseline gap-2">
+                        <h4 class="text-[12.5px] font-extrabold text-slate-900">${esc(e.role)}</h4>
+                        <span class="text-[10.5px] font-bold text-slate-500 shrink-0">${esc(e.period)}</span>
+                    </div>
+                    <p class="text-[11px] font-bold accent-text">${esc(e.company)}</p>
+                    ${renderBullets(e.details)}
+                </div>
+            `).join('');
+
+            const eduHTML = state.education.filter(e => e.degree || e.school).map(e => `
+                <div class="mb-2.5">
+                    <div class="flex justify-between items-baseline gap-2">
+                        <h4 class="text-[12px] font-extrabold text-slate-900">${esc(e.degree)}</h4>
+                        <span class="text-[10.5px] font-bold text-slate-500 shrink-0">${esc(e.year)}</span>
+                    </div>
+                    <div class="flex justify-between items-baseline text-[11px] text-slate-600">
+                        <span>${esc(e.school)}</span>
+                        <span class="font-bold accent-text">${esc(e.score)}</span>
+                    </div>
+                </div>
+            `).join('');
+
+            if (state.template === 'sidebar') {
+                // TEMPLATE 3: TWO-COLUMN SIDEBAR
+                paper.innerHTML = `
+                    <div class="flex min-h-[297mm]">
+                        <!-- Left Colored Sidebar -->
+                        <div class="w-[34%] accent-bg text-white p-7 flex flex-col gap-6">
+                            ${state.photo ? `<div class="w-28 h-28 mx-auto rounded-full overflow-hidden border-4 border-white/30 shadow-md"><img src="${state.photo}" class="w-full h-full object-cover"></div>` : ''}
+                            <div>
+                                <h1 class="text-[20px] font-black leading-tight uppercase tracking-tight">${name}</h1>
+                                <p class="text-[11.5px] text-white/80 font-medium mt-1">${title}</p>
+                            </div>
+                            <div class="space-y-2 text-[10.5px] text-white/90 border-t border-white/20 pt-4">
+                                <h3 class="text-[10px] font-black uppercase tracking-widest text-white/70 mb-2">Contact</h3>
+                                ${state.email ? `<div class="break-all">✉ ${esc(state.email)}</div>` : ''}
+                                ${state.phone ? `<div>📞 ${esc(state.phone)}</div>` : ''}
+                                ${state.location ? `<div>📍 ${esc(state.location)}</div>` : ''}
+                                ${state.link ? `<div class="break-all">🔗 ${esc(state.link)}</div>` : ''}
+                            </div>
+                            ${state.skills ? `
+                            <div class="border-t border-white/20 pt-4">
+                                <h3 class="text-[10px] font-black uppercase tracking-widest text-white/70 mb-2.5">Skills</h3>
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${state.skills.split(',').map(s => s.trim()).filter(Boolean).map(s => `<span class="px-2 py-0.5 rounded bg-white/15 text-[10px] font-semibold">${esc(s)}</span>`).join('')}
+                                </div>
+                            </div>` : ''}
+                            ${state.languages ? `
+                            <div class="border-t border-white/20 pt-4">
+                                <h3 class="text-[10px] font-black uppercase tracking-widest text-white/70 mb-1.5">Languages</h3>
+                                <p class="text-[11px] text-white/90">${esc(state.languages)}</p>
+                            </div>` : ''}
+                        </div>
+                        <!-- Right Main Column -->
+                        <div class="w-[66%] p-8 space-y-6">
+                            ${state.summary ? `
+                            <div>
+                                <h3 class="text-[12px] font-black uppercase tracking-widest accent-text border-b-2 accent-border pb-1 mb-2">Profile Summary</h3>
+                                <p class="text-[11px] leading-relaxed text-slate-700">${esc(state.summary)}</p>
+                            </div>` : ''}
+                            ${expHTML ? `
+                            <div>
+                                <h3 class="text-[12px] font-black uppercase tracking-widest accent-text border-b-2 accent-border pb-1 mb-3">Experience</h3>
+                                ${expHTML}
+                            </div>` : ''}
+                            ${eduHTML ? `
+                            <div>
+                                <h3 class="text-[12px] font-black uppercase tracking-widest accent-text border-b-2 accent-border pb-1 mb-3">Education</h3>
+                                ${eduHTML}
+                            </div>` : ''}
+                            ${state.certs ? `
+                            <div>
+                                <h3 class="text-[12px] font-black uppercase tracking-widest accent-text border-b-2 accent-border pb-1 mb-2">Certifications</h3>
+                                ${renderCertList(state.certs)}
+                            </div>` : ''}
+                        </div>
+                    </div>
+                `;
+            } else if (state.template === 'classic') {
+                // TEMPLATE 2: CLASSIC ATS EXECUTIVE
+                paper.innerHTML = `
+                    <div class="p-11 space-y-5">
+                        <div class="text-center border-b-2 accent-border pb-4">
+                            ${state.photo ? `<img src="${state.photo}" class="w-20 h-20 rounded-full object-cover mx-auto mb-2.5 border-2 accent-border">` : ''}
+                            <h1 class="text-[26px] font-black tracking-wide text-slate-900 uppercase">${name}</h1>
+                            <p class="text-[13px] font-bold accent-text mt-0.5">${title}</p>
+                            <div class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[10.5px] text-slate-600 mt-2.5 font-medium">
+                                ${contacts.join('')}
+                            </div>
+                        </div>
+                        ${state.summary ? `
+                        <div>
+                            <h3 class="text-[11.5px] font-black uppercase tracking-widest text-slate-900 border-b border-slate-300 pb-1 mb-2">Career Objective</h3>
+                            <p class="text-[11px] leading-relaxed text-slate-700">${esc(state.summary)}</p>
+                        </div>` : ''}
+                        ${expHTML ? `
+                        <div>
+                            <h3 class="text-[11.5px] font-black uppercase tracking-widest text-slate-900 border-b border-slate-300 pb-1 mb-2.5">Work Experience</h3>
+                            ${expHTML}
+                        </div>` : ''}
+                        ${eduHTML ? `
+                        <div>
+                            <h3 class="text-[11.5px] font-black uppercase tracking-widest text-slate-900 border-b border-slate-300 pb-1 mb-2.5">Education</h3>
+                            ${eduHTML}
+                        </div>` : ''}
+                        ${state.skills ? `
+                        <div>
+                            <h3 class="text-[11.5px] font-black uppercase tracking-widest text-slate-900 border-b border-slate-300 pb-1 mb-2">Key Skills</h3>
+                            <p class="text-[11px] text-slate-700 leading-relaxed font-medium">${esc(state.skills)}</p>
+                        </div>` : ''}
+                        ${state.certs ? `
+                        <div>
+                            <h3 class="text-[11.5px] font-black uppercase tracking-widest text-slate-900 border-b border-slate-300 pb-1 mb-2">Certifications &amp; Achievements</h3>
+                            ${renderCertList(state.certs)}
+                        </div>` : ''}
+                        ${state.languages ? `
+                        <div>
+                            <h3 class="text-[11.5px] font-black uppercase tracking-widest text-slate-900 border-b border-slate-300 pb-1 mb-1.5">Languages</h3>
+                            <p class="text-[11px] text-slate-700">${esc(state.languages)}</p>
+                        </div>` : ''}
+                    </div>
+                `;
+            } else {
+                // TEMPLATE 1: MODERN (DEFAULT)
+                paper.innerHTML = `
+                    <div class="accent-bg text-white px-10 py-8 flex items-center justify-between gap-6">
+                        <div class="flex-1 min-w-0">
+                            <h1 class="text-[28px] font-black tracking-tight uppercase leading-tight">${name}</h1>
+                            <p class="text-[13.5px] font-semibold text-white/85 mt-1">${title}</p>
+                            <div class="flex flex-wrap gap-x-4 gap-y-1 text-[10.5px] text-white/90 mt-3 font-medium">
+                                ${contacts.join('')}
+                            </div>
+                        </div>
+                        ${state.photo ? `<div class="w-24 h-24 rounded-2xl overflow-hidden border-2 border-white/40 shadow-lg shrink-0"><img src="${state.photo}" class="w-full h-full object-cover"></div>` : ''}
+                    </div>
+                    <div class="px-10 py-7 space-y-6">
+                        ${state.summary ? `
+                        <div>
+                            <h3 class="text-[12px] font-black uppercase tracking-widest accent-text border-b-2 accent-border pb-1 mb-2">Professional Summary</h3>
+                            <p class="text-[11px] leading-relaxed text-slate-700">${esc(state.summary)}</p>
+                        </div>` : ''}
+                        ${expHTML ? `
+                        <div>
+                            <h3 class="text-[12px] font-black uppercase tracking-widest accent-text border-b-2 accent-border pb-1 mb-3">Work Experience</h3>
+                            ${expHTML}
+                        </div>` : ''}
+                        ${eduHTML ? `
+                        <div>
+                            <h3 class="text-[12px] font-black uppercase tracking-widest accent-text border-b-2 accent-border pb-1 mb-3">Education</h3>
+                            ${eduHTML}
+                        </div>` : ''}
+                        ${state.skills ? `
+                        <div>
+                            <h3 class="text-[12px] font-black uppercase tracking-widest accent-text border-b-2 accent-border pb-1 mb-2.5">Key Skills</h3>
+                            ${renderSkillPills(state.skills)}
+                        </div>` : ''}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                            ${state.certs ? `
+                            <div>
+                                <h3 class="text-[12px] font-black uppercase tracking-widest accent-text border-b-2 accent-border pb-1 mb-2">Certifications</h3>
+                                ${renderCertList(state.certs)}
+                            </div>` : ''}
+                            ${state.languages ? `
+                            <div>
+                                <h3 class="text-[12px] font-black uppercase tracking-widest accent-text border-b-2 accent-border pb-1 mb-2">Languages Known</h3>
+                                <p class="text-[11px] text-slate-700 font-medium">${esc(state.languages)}</p>
+                            </div>` : ''}
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        // ==================== DOWNLOAD CRISP ATS PDF ====================
+        function downloadResumePDF() {
+            const safeName = (state.name || 'Resume').trim().replace(/[^a-zA-Z0-9_-]/g, '_');
+            const oldTitle = document.title;
+            document.title = `${safeName}_Resume`;
+            window.print();
+            setTimeout(() => { document.title = oldTitle; }, 500);
+        }
+
+        // Initialize App
+        loadSavedState();
+        populateInputsFromState();
+        setTemplate(state.template);
+    </script>
+</body>
+</html>
