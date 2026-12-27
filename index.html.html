@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Primary SEO Meta Tags -->
+    <title>Free Image to PDF Converter (Custom MB/KB & Rotate) | @gdstomts.daily</title>
+    <meta name="description" content="Convert JPG, JPEG, PNG, and WEBP images to PDF instantly with @gdstomts.daily. Rotate photos, reorder pages, and compress PDF to exact MB/KB size (200KB, 500KB, 1MB) for India Post & Govt Exam forms. 100% Free & Private.">
+    <meta name="keywords" content="JPG to PDF converter, PNG to PDF, compress PDF under 200kb, PDF under 500kb, rotate image to PDF, GDS to MTS form helper, India Post photo to PDF, @gdstomts.daily, free online PDF maker">
+    <meta name="author" content="@gdstomts.daily">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph / Social Media -->
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Free Image to PDF Converter with Custom MB/KB Size | @gdstomts.daily">
+    <meta property="og:description" content="Convert JPG, PNG & WEBP to PDF online. Rotate, reorder, and hit exact target file size for Govt Exam forms. 100% Private — No server upload!">
+    <meta property="og:site_name" content="@gdstomts.daily PDF Studio">
+
+    <!-- JSON-LD FAQPage Schema for Google SEO Rich Snippets -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I convert JPG or PNG images to PDF under 200KB or 500KB?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Upload your images using the box above, select 'Under 200 KB' or 'Under 500 KB' (or enter a custom MB/KB limit) in the Target PDF Size dropdown, and click Generate PDF. Our smart browser-side compressor automatically balances quality and size to hit your target limit."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are my documents and photos safe? Do you upload them to a server?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, 100% safe. This tool works completely client-side inside your web browser using JavaScript. Your photos and PDF documents never leave your phone or computer."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I rotate and reorder multiple images before making the PDF?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes! Each uploaded image card includes a 90-degree clockwise Rotate button, Move Left/Right reorder arrows, and a Delete button so your final PDF looks exactly the way you want."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Which image formats are supported?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "You can upload JPG, JPEG, PNG, and WEBP images together in a single PDF without any limit on the number of pages."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this tool free for India Post GDS to MTS and other govt exam forms?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, it is completely free with no watermarks, no sign-up, and no daily limits—built specially for students and exam aspirants following @gdstomts.daily."
+          }
+        }
+      ]
+    }
+    </script>
+
+    <!-- Fonts & Libraries -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        postalRed: '#D32F2F',
+                        postalRedDark: '#B71C1C',
+                        royalBlue: '#1E3A8A',
+                        royalBlueLight: '#2563EB',
+                        golden: '#F59E0B',
+                        goldenLight: '#FDE68A',
+                    },
+                    boxShadow: {
+                        'glow-red': '0 10px 30px -5px rgba(211, 47, 47, 0.35)',
+                        'glow-blue': '0 10px 30px -5px rgba(30, 58, 138, 0.25)',
+                        'glass': '0 8px 32px rgba(30, 58, 138, 0.08)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- jsPDF Library via CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <!-- Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <style>
+        body {
+            background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 45%, #fef2f2 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Vibrant decorative background blobs */
+        .bg-blob-1 {
+            position: fixed;
+            top: -120px;
+            right: -100px;
+            width: 420px;
+            height: 420px;
+            background: radial-gradient(circle, rgba(211, 47, 47, 0.14) 0%, rgba(245, 158, 11, 0.08) 60%, transparent 100%);
+            border-radius: 50%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .bg-blob-2 {
+            position: fixed;
+            bottom: -140px;
+            left: -120px;
+            width: 480px;
+            height: 480px;
+            background: radial-gradient(circle, rgba(30, 58, 138, 0.14) 0%, rgba(37, 99, 235, 0.08) 60%, transparent 100%);
+            border-radius: 50%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.9);
+        }
+
+        /* Drag & Drop Active State */
+        .drop-zone-active {
+            border-color: #D32F2F !important;
+            background: linear-gradient(135deg, rgba(254, 242, 242, 0.95), rgba(255, 251, 235, 0.95)) !important;
+            transform: scale(1.015);
+            box-shadow: 0 18px 40px -10px rgba(211, 47, 47, 0.25);
+        }
+
+        /* Scroll Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px);
+            transition: all 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Smooth image card appearance */
+        @keyframes popIn {
+            0% { opacity: 0; transform: scale(0.92) translateY(10px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .card-pop {
+            animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Custom Range Slider Styling */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #1E3A8A, #D32F2F, #F59E0B);
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 3px solid #D32F2F;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Modal Bounce */
+        @keyframes modalBounce {
+            0% { opacity: 0; transform: scale(0.85) translateY(20px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .modal-animate {
+            animation: modalBounce 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* FAQ Accordion Transition */
+        .faq-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.35s ease, padding 0.35s ease;
+        }
+        .faq-item.open .faq-content {
+            max-height: 260px;
+        }
+        .faq-item.open .faq-chevron {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-postalRed selection:text-white">
+
+    <!-- Ambient Decorative Gradient Blobs -->
+    <div class="bg-blob-1"></div>
+    <div class="bg-blob-2"></div>
+
+    <!-- Sticky Navigation Bar -->
+    <header class="sticky top-0 z-40 glass-card border-b border-slate-200/70 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Brand Logo -->
+                <a href="#" class="flex items-center gap-2.5 group">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-postalRed via-red-600 to-royalBlue flex items-center justify-center shadow-glow-red group-hover:scale-105 transition-transform">
+                        <i data-lucide="file-stack" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="leading-tight">
+                        <span class="block text-base sm:text-lg font-extrabold tracking-tight bg-gradient-to-r from-postalRed via-royalBlue to-postalRed bg-clip-text text-transparent">
+                            @gdstomts.daily
+                        </span>
+                        <span class="block text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                            PDF Studio • India Post Helper
+                        </span>
+                    </div>
+                </a>
+
+                <!-- Desktop Jump Links -->
+                <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+                    <a href="#tool-section" class="hover:text-postalRed transition-colors">Converter</a>
+                    <a href="#how-to-use" class="hover:text-postalRed transition-colors">How to Use</a>
+                    <a href="#features" class="hover:text-postalRed transition-colors">Features</a>
+                    <a href="#faq" class="hover:text-postalRed transition-colors">FAQ</a>
+                </nav>
+
+                <!-- Right Controls: Sound Toggle + Insta Link -->
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <button id="soundToggleBtn" onclick="toggleSound()" title="Toggle Sound Effects"
+                        class="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition-all border border-slate-200">
+                        <i id="soundIcon" data-lucide="volume-2" class="w-4 h-4 text-royalBlue"></i>
+                        <span id="soundText" class="hidden sm:inline">Sound ON</span>
+                    </button>
+                    <a href="https://instagram.com/gdstomts.daily" target="_blank" rel="noopener noreferrer"
+                        class="hidden sm:flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-postalRed to-amber-500 text-white text-xs font-bold shadow-glow-red hover:opacity-95 transition-all">
+                        <i data-lucide="instagram" class="w-4 h-4"></i>
+                        Follow
+                    </a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 sm:pt-12 pb-16">
+
+        <!-- Hero Section -->
+        <section id="tool-section" class="text-center max-w-4xl mx-auto mb-8 sm:mb-10">
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-100/90 border border-amber-300/70 text-amber-900 text-xs font-bold mb-5 shadow-sm">
+                <span class="w-2 h-2 rounded-full bg-postalRed animate-pulse"></span>
+                100% Free • No Upload Privacy • Made for Govt Exam Forms
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl lg:text-[54px] font-black tracking-tight text-slate-900 leading-[1.12] mb-4">
+                Free <span class="bg-gradient-to-r from-postalRed via-red-600 to-amber-500 bg-clip-text text-transparent">Image to PDF</span> Converter
+                <span class="block mt-1 text-royalBlue text-2xl sm:text-4xl lg:text-[40px]">with Custom MB/KB &amp; Rotate</span>
+            </h1>
+
+            <p class="text-sm sm:text-lg text-slate-600 max-w-2xl mx-auto font-medium">
+                Convert <strong class="text-slate-800">JPG, JPEG, PNG &amp; WEBP</strong> photos into a crisp PDF right inside your browser. Rotate pages, reorder easily, and hit exact target sizes like <span class="text-postalRed font-bold">200 KB, 500 KB, or 1 MB</span>.
+            </p>
+        </section>
+
+        <!-- Primary Interactive Converter Card -->
+        <section class="glass-card rounded-3xl shadow-glow-blue border border-white/80 p-4 sm:p-8 mb-16 sm:mb-20">
+
+            <!-- Hidden File Input -->
+            <input type="file" id="fileInput" accept="image/jpeg,image/jpg,image/png,image/webp" multiple class="hidden">
+
+            <!-- Drag & Drop Upload Zone -->
+            <div id="dropZone"
+                class="relative border-2 border-dashed border-royalBlue/35 hover:border-postalRed rounded-2xl p-6 sm:p-10 text-center cursor-pointer transition-all duration-300 bg-gradient-to-br from-blue-50/60 via-white to-red-50/60 group">
+                <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 rounded-2xl bg-gradient-to-br from-royalBlue to-postalRed flex items-center justify-center shadow-glow-red group-hover:scale-110 transition-transform duration-300">
+                    <i data-lucide="upload-cloud" class="w-8 h-8 sm:w-10 sm:h-10 text-white"></i>
+                </div>
+                <h2 class="text-lg sm:text-2xl font-extrabold text-slate-800 mb-1">
+                    Drag &amp; Drop Images Here
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-500 mb-5 font-medium">
+                    Supports JPG, JPEG, PNG, WEBP • Select multiple photos at once
+                </p>
+                <button type="button" onclick="document.getElementById('fileInput').click()"
+                    class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-postalRed to-red-600 hover:from-red-600 hover:to-postalRedDark text-white font-bold text-sm sm:text-base shadow-glow-red active:scale-95 transition-all">
+                    <i data-lucide="folder-plus" class="w-5 h-5"></i>
+                    Choose Photos from Device
+                </button>
+            </div>
+
+            <!-- Workspace Area (Reveals when images are uploaded) -->
+            <div id="workspace" class="hidden mt-8">
+
+                <!-- Top Bar inside Workspace -->
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-5 pb-4 border-b border-slate-200">
+                    <div class="flex items-center gap-2.5">
+                        <span class="px-3 py-1 rounded-full bg-royalBlue text-white text-xs font-extrabold" id="imageCountBadge">0 Images</span>
+                        <span class="text-xs sm:text-sm font-semibold text-slate-500" id="totalSizeBadge">Total: 0 KB</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="document.getElementById('fileInput').click()"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-blue-50 hover:bg-blue-100 text-royalBlue text-xs font-bold border border-blue-200 transition-colors">
+                            <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                            Add More
+                        </button>
+                        <button type="button" onclick="clearAllImages()"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-postalRed text-xs font-bold border border-red-200 transition-colors">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            Clear All
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Live Image Preview Grid -->
+                <div id="previewGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 mb-8">
+                    <!-- Dynamic image cards inserted here -->
+                </div>
+
+                <!-- PDF Customization & Compression Controls Panel -->
+                <div class="rounded-2xl bg-gradient-to-br from-slate-900 via-royalBlue to-slate-900 text-white p-5 sm:p-7 shadow-xl">
+                    <div class="flex items-center gap-2.5 mb-5">
+                        <div class="w-9 h-9 rounded-xl bg-amber-400/20 border border-amber-400/40 flex items-center justify-center">
+                            <i data-lucide="sliders-horizontal" class="w-5 h-5 text-amber-300"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base sm:text-lg font-extrabold tracking-tight">PDF Size &amp; Quality Settings</h3>
+                            <p class="text-[11px] sm:text-xs text-blue-200">Pick your target MB/KB limit for exam uploads or choose Best Quality</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                        
+                        <!-- Target PDF Size Selector -->
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                            <label for="targetSizeSelect" class="block text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+                                🎯 Target PDF Size
+                            </label>
+                            <select id="targetSizeSelect" onchange="handleTargetSizeChange()"
+                                class="w-full rounded-lg bg-slate-900/90 border border-white/20 text-white text-sm font-semibold px-3 py-2 focus:outline-none focus:border-amber-400">
+                                <option value="auto">Auto / Best Quality</option>
+                                <option value="200kb">Under 200 KB (Exam)</option>
+                                <option value="500kb">Under 500 KB (Standard)</option>
+                                <option value="1mb">Under 1 MB</option>
+                                <option value="2mb">Under 2 MB</option>
+                                <option value="5mb">Under 5 MB</option>
+                                <option value="custom">Custom MB / KB...</option>
+                            </select>
+
+                            <!-- Custom Size Input (Hidden unless Custom selected) -->
+                            <div id="customSizeWrapper" class="hidden mt-2.5 flex items-center gap-2">
+                                <input type="number" id="customSizeValue" min="10" step="any" placeholder="e.g. 300"
+                                    class="w-full rounded-lg bg-slate-900/90 border border-amber-400/60 text-white text-xs font-bold px-2.5 py-2 focus:outline-none">
+                                <select id="customSizeUnit"
+                                    class="rounded-lg bg-slate-900/90 border border-amber-400/60 text-white text-xs font-bold px-2 py-2 focus:outline-none">
+                                    <option value="kb">KB</option>
+                                    <option value="mb">MB</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Page Size -->
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                            <label for="pageSizeSelect" class="block text-[11px] font-bold uppercase tracking-wider text-blue-200 mb-1.5">
+                                📄 Page Size
+                            </label>
+                            <select id="pageSizeSelect"
+                                class="w-full rounded-lg bg-slate-900/90 border border-white/20 text-white text-sm font-semibold px-3 py-2 focus:outline-none focus:border-amber-400">
+                                <option value="a4" selected>A4 (Standard Govt)</option>
+                                <option value="letter">Letter</option>
+                                <option value="fit">Fit to Image</option>
+                            </select>
+                        </div>
+
+                        <!-- Orientation -->
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                            <label for="orientationSelect" class="block text-[11px] font-bold uppercase tracking-wider text-blue-200 mb-1.5">
+                                🔄 Orientation
+                            </label>
+                            <select id="orientationSelect"
+                                class="w-full rounded-lg bg-slate-900/90 border border-white/20 text-white text-sm font-semibold px-3 py-2 focus:outline-none focus:border-amber-400">
+                                <option value="auto" selected>Auto (Smart Fit)</option>
+                                <option value="portrait">Portrait (Vertical)</option>
+                                <option value="landscape">Landscape (Horizontal)</option>
+                            </select>
+                        </div>
+
+                        <!-- Margin -->
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                            <label for="marginSelect" class="block text-[11px] font-bold uppercase tracking-wider text-blue-200 mb-1.5">
+                                📐 Page Margin
+                            </label>
+                            <select id="marginSelect"
+                                class="w-full rounded-lg bg-slate-900/90 border border-white/20 text-white text-sm font-semibold px-3 py-2 focus:outline-none focus:border-amber-400">
+                                <option value="0">No Margin (Full)</option>
+                                <option value="8" selected>Small Margin</option>
+                                <option value="18">Medium Margin</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Quality Slider + PDF Filename Row -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 items-center mb-6">
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                            <div class="flex items-center justify-between mb-2">
+                                <label for="qualitySlider" class="text-xs font-bold uppercase tracking-wider text-blue-200">
+                                    ✨ Base Quality
+                                </label>
+                                <span id="qualityValueLabel" class="px-2.5 py-0.5 rounded-full bg-amber-400 text-slate-900 text-xs font-black">92% (High)</span>
+                            </div>
+                            <input type="range" id="qualitySlider" min="30" max="100" value="92" oninput="updateQualityLabel(this.value)" class="w-full">
+                            <div class="flex justify-between text-[10px] text-blue-200 mt-1 font-medium">
+                                <span>30% Compact</span>
+                                <span>100% Best Quality</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white/10 border border-white/15 rounded-xl p-3.5">
+                            <label for="pdfFileName" class="block text-xs font-bold uppercase tracking-wider text-blue-200 mb-1.5">
+                                📝 Output PDF File Name
+                            </label>
+                            <div class="flex items-center gap-2">
+                                <input type="text" id="pdfFileName" value="gdstomts_document" placeholder="Enter PDF file name"
+                                    class="w-full rounded-lg bg-slate-900/90 border border-white/20 text-white text-sm font-semibold px-3 py-2 focus:outline-none focus:border-amber-400">
+                                <span class="text-sm font-black text-amber-300">.pdf</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Big Generate PDF Button -->
+                    <button type="button" id="generatePdfBtn" onclick="startPdfGeneration()"
+                        class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-amber-400 via-golden to-orange-500 hover:from-amber-300 hover:to-orange-400 text-slate-950 font-black text-base sm:text-lg shadow-lg shadow-amber-500/30 active:scale-[0.98] transition-all flex items-center justify-center gap-2.5">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                        Convert &amp; Generate PDF Now
+                        <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- How to Use Section (3 Steps) -->
+        <section id="how-to-use" class="mb-20 reveal">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-xs font-black uppercase tracking-widest text-postalRed">Simple 3-Step Guide</span>
+                <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-1">
+                    How to Convert JPG/PNG to PDF
+                </h2>
+                <p class="text-sm text-slate-600 mt-2">Quick, clean, and built specially for India Post &amp; Govt Exam form uploads.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Step 1 -->
+                <div class="glass-card rounded-2xl p-6 shadow-glass border border-white hover:-translate-y-1.5 transition-transform duration-300">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-postalRed to-red-400 text-white font-black text-xl flex items-center justify-center mb-4 shadow-glow-red">
+                        1
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900 mb-2">Upload Your Photos</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Drag &amp; drop or tap to pick JPG, JPEG, PNG, or WEBP photos from your phone or PC. Upload as many pages as you need.
+                    </p>
+                </div>
+
+                <!-- Step 2 -->
+                <div class="glass-card rounded-2xl p-6 shadow-glass border border-white hover:-translate-y-1.5 transition-transform duration-300">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-royalBlue to-blue-500 text-white font-black text-xl flex items-center justify-center mb-4 shadow-glow-blue">
+                        2
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900 mb-2">Rotate &amp; Set Target MB</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Fix sideways images with the 90° rotate button, arrange page order, and select your target size (e.g., <strong>Under 200 KB</strong> or <strong>1 MB</strong>).
+                    </p>
+                </div>
+
+                <!-- Step 3 -->
+                <div class="glass-card rounded-2xl p-6 shadow-glass border border-white hover:-translate-y-1.5 transition-transform duration-300">
+                    <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-400 text-white font-black text-xl flex items-center justify-center mb-4 shadow-lg shadow-amber-500/30">
+                        3
+                    </div>
+                    <h3 class="text-lg font-extrabold text-slate-900 mb-2">Download Crisp PDF</h3>
+                    <p class="text-sm text-slate-600 leading-relaxed">
+                        Hit Generate PDF! Your browser compresses and builds the PDF instantly with zero watermarks and zero server upload.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Features Grid -->
+        <section id="features" class="mb-20 reveal">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <span class="text-xs font-black uppercase tracking-widest text-royalBlue">Why Students Love It</span>
+                <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-1">
+                    Built for Speed, Quality &amp; Privacy
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                <div class="glass-card rounded-2xl p-6 border border-white shadow-glass hover:border-postalRed/40 transition-all">
+                    <div class="w-11 h-11 rounded-xl bg-red-100 text-postalRed flex items-center justify-center mb-4">
+                        <i data-lucide="shield-check" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 mb-1.5">100% No-Upload Privacy</h3>
+                    <p class="text-sm text-slate-600">Everything processes locally inside your browser. Your Aadhaar, marksheets, and photos never touch any server.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 border border-white shadow-glass hover:border-royalBlue/40 transition-all">
+                    <div class="w-11 h-11 rounded-xl bg-blue-100 text-royalBlue flex items-center justify-center mb-4">
+                        <i data-lucide="gauge" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 mb-1.5">Smart MB / KB Compressor</h3>
+                    <p class="text-sm text-slate-600">Automatically balances JPEG compression and canvas resolution to fit under 200 KB, 500 KB, 1 MB, or your custom limit.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 border border-white shadow-glass hover:border-amber-400/50 transition-all">
+                    <div class="w-11 h-11 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center mb-4">
+                        <i data-lucide="rotate-cw" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 mb-1.5">Instant Rotate &amp; Reorder</h3>
+                    <p class="text-sm text-slate-600">Rotate upside-down scans 90° clockwise and move pages left or right with smooth live previews.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 border border-white shadow-glass hover:border-emerald-400/50 transition-all">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center mb-4">
+                        <i data-lucide="badge-check" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 mb-1.5">100% Free &amp; No Watermark</h3>
+                    <p class="text-sm text-slate-600">Create unlimited clean PDFs with zero hidden fees, zero logins, and zero annoying watermarks.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 border border-white shadow-glass hover:border-purple-400/50 transition-all">
+                    <div class="w-11 h-11 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center mb-4">
+                        <i data-lucide="image" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 mb-1.5">All Popular Image Formats</h3>
+                    <p class="text-sm text-slate-600">Mix and match JPG, JPEG, PNG, and WEBP screenshots or camera photos seamlessly inside one PDF.</p>
+                </div>
+
+                <div class="glass-card rounded-2xl p-6 border border-white shadow-glass hover:border-pink-400/50 transition-all">
+                    <div class="w-11 h-11 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center mb-4">
+                        <i data-lucide="smartphone" class="w-6 h-6"></i>
+                    </div>
+                    <h3 class="font-extrabold text-slate-900 mb-1.5">Mobile &amp; Desktop Friendly</h3>
+                    <p class="text-sm text-slate-600">Designed for smooth one-thumb use on Android/iOS smartphones as well as fast batch conversion on PCs.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEO FAQ Accordion Section -->
+        <section id="faq" class="max-w-4xl mx-auto mb-16 reveal">
+            <div class="text-center mb-8">
+                <span class="text-xs font-black uppercase tracking-widest text-postalRed">Frequently Asked Questions</span>
+                <h2 class="text-2xl sm:text-4xl font-black text-slate-900 mt-1">
+                    Everything You Need to Know
+                </h2>
+            </div>
+
+            <div class="space-y-3" id="faqList">
+                <!-- FAQ 1 -->
+                <div class="faq-item glass-card rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between text-left px-5 py-4 font-bold text-slate-900 text-sm sm:text-base hover:text-postalRed transition-colors">
+                        <span>1. How do I compress a JPG/PNG to PDF under 200 KB or 500 KB?</span>
+                        <i data-lucide="chevron-down" class="faq-chevron w-5 h-5 text-slate-500 transition-transform duration-300 shrink-0 ml-3"></i>
+                    </button>
+                    <div class="faq-content px-5 text-sm text-slate-600 leading-relaxed">
+                        <p class="pb-4">Simply upload your images, pick <strong>Under 200 KB</strong> or <strong>Under 500 KB</strong> from the Target PDF Size dropdown (or type your own custom KB/MB limit), and click Convert. Our smart browser compressor iteratively tunes image quality and dimensions so your final PDF fits cleanly under your exam portal limit.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 2 -->
+                <div class="faq-item glass-card rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between text-left px-5 py-4 font-bold text-slate-900 text-sm sm:text-base hover:text-postalRed transition-colors">
+                        <span>2. Is it safe to convert marksheets, ID proofs, or govt exam documents here?</span>
+                        <i data-lucide="chevron-down" class="faq-chevron w-5 h-5 text-slate-500 transition-transform duration-300 shrink-0 ml-3"></i>
+                    </button>
+                    <div class="faq-content px-5 text-sm text-slate-600 leading-relaxed">
+                        <p class="pb-4">Yes, 100% safe! Unlike traditional online converters, this tool runs entirely inside your browser using JavaScript (<code>jsPDF</code> + HTML5 Canvas). Your files are never uploaded to any external server or database.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 3 -->
+                <div class="faq-item glass-card rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between text-left px-5 py-4 font-bold text-slate-900 text-sm sm:text-base hover:text-postalRed transition-colors">
+                        <span>3. Can I rotate sideways photos before generating the PDF?</span>
+                        <i data-lucide="chevron-down" class="faq-chevron w-5 h-5 text-slate-500 transition-transform duration-300 shrink-0 ml-3"></i>
+                    </button>
+                    <div class="faq-content px-5 text-sm text-slate-600 leading-relaxed">
+                        <p class="pb-4">Yes! Every uploaded image card has a dedicated <strong>Rotate 90°</strong> button. Click it until the image looks right in the live preview—the exact rotated orientation will be saved into your PDF.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 4 -->
+                <div class="faq-item glass-card rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between text-left px-5 py-4 font-bold text-slate-900 text-sm sm:text-base hover:text-postalRed transition-colors">
+                        <span>4. Which image file formats are supported?</span>
+                        <i data-lucide="chevron-down" class="faq-chevron w-5 h-5 text-slate-500 transition-transform duration-300 shrink-0 ml-3"></i>
+                    </button>
+                    <div class="faq-content px-5 text-sm text-slate-600 leading-relaxed">
+                        <p class="pb-4">We support <strong>JPG, JPEG, PNG, and WEBP</strong> images. You can even mix PNG screenshots with JPG camera photos inside the same PDF.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 5 -->
+                <div class="faq-item glass-card rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between text-left px-5 py-4 font-bold text-slate-900 text-sm sm:text-base hover:text-postalRed transition-colors">
+                        <span>5. Which Page Size should I choose for India Post / Sarkari forms?</span>
+                        <i data-lucide="chevron-down" class="faq-chevron w-5 h-5 text-slate-500 transition-transform duration-300 shrink-0 ml-3"></i>
+                    </button>
+                    <div class="faq-content px-5 text-sm text-slate-600 leading-relaxed">
+                        <p class="pb-4">Choose <strong>A4</strong> with <strong>Auto Orientation</strong> and <strong>Small Margin</strong> for standard government applications and printouts. If you want zero white borders around your photo, select <strong>Fit to Image</strong>.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 6 -->
+                <div class="faq-item glass-card rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between text-left px-5 py-4 font-bold text-slate-900 text-sm sm:text-base hover:text-postalRed transition-colors">
+                        <span>6. Does this PDF converter add any watermark or require login?</span>
+                        <i data-lucide="chevron-down" class="faq-chevron w-5 h-5 text-slate-500 transition-transform duration-300 shrink-0 ml-3"></i>
+                    </button>
+                    <div class="faq-content px-5 text-sm text-slate-600 leading-relaxed">
+                        <p class="pb-4">No! There are zero watermarks, zero sign-ups, and zero daily limits. It is 100% free forever for the <strong>@gdstomts.daily</strong> community and everyone else.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 7 -->
+                <div class="faq-item glass-card rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between text-left px-5 py-4 font-bold text-slate-900 text-sm sm:text-base hover:text-postalRed transition-colors">
+                        <span>7. Why does my custom MB/KB target sometimes produce a slightly smaller PDF?</span>
+                        <i data-lucide="chevron-down" class="faq-chevron w-5 h-5 text-slate-500 transition-transform duration-300 shrink-0 ml-3"></i>
+                    </button>
+                    <div class="faq-content px-5 text-sm text-slate-600 leading-relaxed">
+                        <p class="pb-4">Our smart compressor ensures your PDF stays <em>under</em> your chosen maximum limit while preserving the sharpest possible quality. If your original photo is already small (e.g., 120 KB), selecting "Under 500 KB" keeps full high quality without inflating the file needlessly.</p>
+                    </div>
+                </div>
+
+                <!-- FAQ 8 -->
+                <div class="faq-item glass-card rounded-2xl border border-slate-200/80 overflow-hidden shadow-sm">
+                    <button type="button" onclick="toggleFaq(this)" class="w-full flex items-center justify-between text-left px-5 py-4 font-bold text-slate-900 text-sm sm:text-base hover:text-postalRed transition-colors">
+                        <span>8. Can I use this tool on my mobile phone without installing any app?</span>
+                        <i data-lucide="chevron-down" class="faq-chevron w-5 h-5 text-slate-500 transition-transform duration-300 shrink-0 ml-3"></i>
+                    </button>
+                    <div class="faq-content px-5 text-sm text-slate-600 leading-relaxed">
+                        <p class="pb-4">Absolutely! This page is fully responsive and works smoothly on Chrome, Safari, and Edge across Android, iPhone, tablets, and desktop PCs—no app download needed.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Instagram CTA Banner -->
+        <section class="reveal rounded-3xl bg-gradient-to-r from-postalRed via-red-600 to-royalBlue p-6 sm:p-10 text-white text-center shadow-glow-blue mb-8">
+            <h2 class="text-2xl sm:text-3xl font-black mb-2">Preparing for GDS to MTS / Postman 2027?</h2>
+            <p class="text-sm sm:text-base text-red-100 max-w-xl mx-auto mb-6">
+                Follow <strong>@gdstomts.daily</strong> on Instagram for daily 1-minute PO Guide Part-I notes, Postal Manual Vol. V quizzes, and updated 2026–27 exam rules!
+            </p>
+            <a href="https://instagram.com/gdstomts.daily" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 px-7 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm sm:text-base shadow-lg transition-all hover:scale-105">
+                <i data-lucide="instagram" class="w-5 h-5"></i>
+                Follow @gdstomts.daily
+            </a>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200/80 bg-white/70 backdrop-blur-md py-6">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-slate-500 font-medium">
+            <p>© 2026 <strong class="text-royalBlue">@gdstomts.daily</strong> • Free Client-Side Image to PDF Studio.</p>
+            <p class="flex items-center gap-1.5">
+                <i data-lucide="lock" class="w-3.5 h-3.5 text-emerald-600"></i>
+                100% Browser-Based &amp; Private
+            </p>
+        </div>
+    </footer>
+
+    <!-- Progress / Processing Modal -->
+    <div id="progressModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="modal-animate bg-white rounded-3xl p-7 max-w-sm w-full text-center shadow-2xl border border-slate-100">
+            <div class="w-16 h-16 mx-auto mb-4 rounded-2xl bg-blue-50 flex items-center justify-center">
+                <i data-lucide="loader-2" class="w-9 h-9 text-royalBlue animate-spin"></i>
+            </div>
+            <h3 class="text-lg font-black text-slate-900 mb-1">Building Your PDF...</h3>
+            <p id="progressStatusText" class="text-xs sm:text-sm text-slate-500 font-medium mb-4">Optimizing images &amp; targeting file size</p>
+            <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden mb-2">
+                <div id="progressBar" class="h-full bg-gradient-to-r from-postalRed via-amber-500 to-royalBlue rounded-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+            <span id="progressPercent" class="text-xs font-extrabold text-royalBlue">10%</span>
+        </div>
+    </div>
+
+    <!-- Success / Download Modal -->
+    <div id="successModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/60 backdrop-blur-sm p-4">
+        <div class="modal-animate bg-white rounded-3xl p-7 max-w-md w-full text-center shadow-2xl border border-slate-100 relative">
+            <button type="button" onclick="closeSuccessModal()" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 transition-colors">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <div class="w-16 h-16 mx-auto mb-4 rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 flex items-center justify-center shadow-lg shadow-emerald-500/30">
+                <i data-lucide="check" class="w-9 h-9 text-white stroke-[3]"></i>
+            </div>
+
+            <h3 class="text-2xl font-black text-slate-900 mb-1">Your PDF is Ready! 🎉</h3>
+            <p class="text-sm text-slate-500 mb-5">Compressed cleanly with zero watermarks.</p>
+
+            <!-- Summary Badges -->
+            <div class="grid grid-cols-2 gap-3 mb-6">
+                <div class="rounded-2xl bg-blue-50 border border-blue-100 p-3">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-royalBlue">Final PDF Size</span>
+                    <span id="finalPdfSizeText" class="text-lg font-black text-slate-900">-- KB</span>
+                </div>
+                <div class="rounded-2xl bg-amber-50 border border-amber-100 p-3">
+                    <span class="block text-[10px] font-bold uppercase tracking-wider text-amber-700">Total Pages</span>
+                    <span id="finalPdfPagesText" class="text-lg font-black text-slate-900">-- Pages</span>
+                </div>
+            </div>
+
+            <p id="compressionNote" class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl px-3 py-2 mb-5 hidden"></p>
+
+            <button type="button" id="downloadFinalBtn" onclick="downloadGeneratedPdf()"
+                class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-postalRed to-red-600 hover:from-red-600 hover:to-postalRedDark text-white font-black text-base shadow-glow-red flex items-center justify-center gap-2 transition-all active:scale-95 mb-3">
+                <i data-lucide="download" class="w-5 h-5"></i>
+                Download PDF Now
+            </button>
+
+            <button type="button" onclick="closeSuccessModal()" class="text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors">
+                Back to Editor
+            </button>
+        </div>
+    </div>
+
+    <!-- Custom Message Toast (No alert() used!) -->
+    <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900 text-white text-xs sm:text-sm font-bold shadow-2xl border border-slate-700">
+        <i id="toastIcon" data-lucide="info" class="w-4 h-4 text-amber-400"></i>
+        <span id="toastMessage">Message</span>
+    </div>
+
+    <!-- Application JavaScript -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Application State
+        let images = []; // Array of { id, file, dataUrl, name, sizeBytes, rotation }
+        let soundEnabled = true;
+        let audioCtx = null;
+        let generatedPdfBlob = null;
+        let generatedPdfName = 'gdstomts_document.pdf';
+
+        // Initialize Web Audio API on first user gesture
+        function getAudioCtx() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+            return audioCtx;
+        }
+
+        // Synthesized Sound Effects
+        function playSound(type) {
+            if (!soundEnabled) return;
+            try {
+                const ctx = getAudioCtx();
+                if (!ctx) return;
+                const now = ctx.currentTime;
+
+                if (type === 'pop') {
+                    // Soft pop on image upload
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(340, now);
+                    osc.frequency.exponentialRampToValueAtTime(620, now + 0.08);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.12);
+                } else if (type === 'click') {
+                    // Crisp click on rotate / reorder
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(220, now + 0.05);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'success') {
+                    // Cheerful 3-note chime on PDF ready
+                    const notes = [523.25, 659.25, 783.99]; // C5, E5, G5
+                    notes.forEach((freq, i) => {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now + i * 0.1);
+                        gain.gain.setValueAtTime(0.12, now + i * 0.1);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start(now + i * 0.1);
+                        osc.stop(now + i * 0.1 + 0.36);
+                    });
+                }
+            } catch (e) {
+                // Ignore audio errors gracefully
+            }
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            const icon = document.getElementById('soundIcon');
+            const text = document.getElementById('soundText');
+            if (soundEnabled) {
+                icon.setAttribute('data-lucide', 'volume-2');
+                icon.className = 'w-4 h-4 text-royalBlue';
+                text.textContent = 'Sound ON';
+                playSound('click');
+            } else {
+                icon.setAttribute('data-lucide', 'volume-x');
+                icon.className = 'w-4 h-4 text-slate-400';
+                text.textContent = 'Sound OFF';
+            }
+            lucide.createIcons();
+        }
+
+        // Custom Toast Notification (Never use alert)
+        let toastTimer = null;
+        function showToast(msg, iconName = 'info') {
+            const box = document.getElementById('toastBox');
+            document.getElementById('toastMessage').textContent = msg;
+            document.getElementById('toastIcon').setAttribute('data-lucide', iconName);
+            lucide.createIcons();
+            box.classList.remove('hidden');
+            box.classList.add('flex');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                box.classList.add('hidden');
+                box.classList.remove('flex');
+            }, 3000);
+        }
+
+        // Format bytes nicely
+        function formatBytes(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+        }
+
+        // Drag & Drop Listeners
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+
+        ['dragenter', 'dragover'].forEach(evtName => {
+            dropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.add('drop-zone-active');
+            });
+        });
+
+        ['dragleave', 'drop'].forEach(evtName => {
+            dropZone.addEventListener(evtName, (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                dropZone.classList.remove('drop-zone-active');
+            });
+        });
+
+        dropZone.addEventListener('drop', (e) => {
+            const files = e.dataTransfer.files;
+            if (files && files.length) handleFiles(files);
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files.length) handleFiles(e.target.files);
+            fileInput.value = '';
+        });
+
+        // Process Uploaded Files
+        function handleFiles(fileList) {
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+            const validFiles = Array.from(fileList).filter(f => validTypes.includes(f.type));
+
+            if (validFiles.length === 0) {
+                showToast('Please upload JPG, JPEG, PNG, or WEBP images only.', 'alert-triangle');
+                return;
+            }
+
+            let loaded = 0;
+            validFiles.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    images.push({
+                        id: 'img_' + Date.now() + '_' + Math.random().toString(36).substr(2, 6),
+                        file: file,
+                        dataUrl: ev.target.result,
+                        name: file.name,
+                        sizeBytes: file.size,
+                        rotation: 0
+                    });
+                    loaded++;
+                    if (loaded === validFiles.length) {
+                        playSound('pop');
+                        renderPreviewGrid();
+                        showToast(`${validFiles.length} image${validFiles.length > 1 ? 's' : ''} added!`, 'check-circle');
+                    }
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // Render Preview Grid
+        function renderPreviewGrid() {
+            const workspace = document.getElementById('workspace');
+            const grid = document.getElementById('previewGrid');
+
+            if (images.length === 0) {
+                workspace.classList.add('hidden');
+                return;
+            }
+
+            workspace.classList.remove('hidden');
+
+            // Update Badges
+            document.getElementById('imageCountBadge').textContent = `${images.length} Image${images.length > 1 ? 's' : ''}`;
+            const totalBytes = images.reduce((acc, item) => acc + item.sizeBytes, 0);
+            document.getElementById('totalSizeBadge').textContent = `Original Total: ${formatBytes(totalBytes)}`;
+
+            grid.innerHTML = '';
+            images.forEach((img, index) => {
+                const card = document.createElement('div');
+                card.className = 'card-pop bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md transition-all p-2.5 flex flex-col';
+
+                card.innerHTML = `
+                    <!-- Page number badge + Delete -->
+                    <div class="flex items-center justify-between mb-2 px-0.5">
+                        <span class="px-2 py-0.5 rounded-md bg-slate-900 text-white text-[10px] font-black">Page ${index + 1}</span>
+                        <button type="button" onclick="deleteImage(${index})" title="Remove Image"
+                            class="w-6 h-6 rounded-lg bg-red-50 hover:bg-postalRed text-postalRed hover:text-white flex items-center justify-center transition-colors">
+                            <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                        </button>
+                    </div>
+
+                    <!-- Thumbnail Container with smooth rotation -->
+                    <div class="relative w-full aspect-[4/5] rounded-xl bg-slate-100 overflow-hidden flex items-center justify-center mb-2.5 border border-slate-200/70">
+                        <img src="${img.dataUrl}" alt="${img.name}"
+                            class="max-w-full max-h-full object-contain transition-transform duration-300 ease-out"
+                            style="transform: rotate(${img.rotation}deg);">
+                    </div>
+
+                    <!-- File Meta -->
+                    <div class="mb-2.5 px-0.5">
+                        <p class="text-[11px] font-bold text-slate-800 truncate" title="${img.name}">${img.name}</p>
+                        <p class="text-[10px] font-semibold text-slate-400">${formatBytes(img.sizeBytes)} ${img.rotation > 0 ? '• ' + img.rotation + '°' : ''}</p>
+                    </div>
+
+                    <!-- Action Controls -->
+                    <div class="mt-auto grid grid-cols-3 gap-1.5">
+                        <button type="button" onclick="moveImage(${index}, -1)" ${index === 0 ? 'disabled' : ''} title="Move Left"
+                            class="py-1.5 rounded-lg bg-slate-100 hover:bg-royalBlue hover:text-white text-slate-700 disabled:opacity-35 disabled:hover:bg-slate-100 disabled:hover:text-slate-700 flex items-center justify-center transition-colors">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="rotateImage(${index})" title="Rotate 90° Clockwise"
+                            class="py-1.5 rounded-lg bg-amber-100 hover:bg-amber-400 text-amber-800 hover:text-slate-950 flex items-center justify-center transition-colors">
+                            <i data-lucide="rotate-cw" class="w-4 h-4"></i>
+                        </button>
+                        <button type="button" onclick="moveImage(${index}, 1)" ${index === images.length - 1 ? 'disabled' : ''} title="Move Right"
+                            class="py-1.5 rounded-lg bg-slate-100 hover:bg-royalBlue hover:text-white text-slate-700 disabled:opacity-35 disabled:hover:bg-slate-100 disabled:hover:text-slate-700 flex items-center justify-center transition-colors">
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+
+            lucide.createIcons();
+        }
+
+        function rotateImage(index) {
+            images[index].rotation = (images[index].rotation + 90) % 360;
+            playSound('click');
+            renderPreviewGrid();
+        }
+
+        function moveImage(index, direction) {
+            const target = index + direction;
+            if (target < 0 || target >= images.length) return;
+            const temp = images[index];
+            images[index] = images[target];
+            images[target] = temp;
+            playSound('click');
+            renderPreviewGrid();
+        }
+
+        function deleteImage(index) {
+            images.splice(index, 1);
+            playSound('click');
+            renderPreviewGrid();
+        }
+
+        function clearAllImages() {
+            images = [];
+            playSound('click');
+            renderPreviewGrid();
+            showToast('All images cleared.', 'trash-2');
+        }
+
+        // UI Helpers for Controls
+        function handleTargetSizeChange() {
+            const select = document.getElementById('targetSizeSelect');
+            const customWrapper = document.getElementById('customSizeWrapper');
+            if (select.value === 'custom') {
+                customWrapper.classList.remove('hidden');
+                customWrapper.classList.add('flex');
+                document.getElementById('customSizeValue').focus();
+            } else {
+                customWrapper.classList.add('hidden');
+                customWrapper.classList.remove('flex');
+            }
+            playSound('click');
+        }
+
+        function updateQualityLabel(val) {
+            const label = document.getElementById('qualityValueLabel');
+            let tag = 'Balanced';
+            if (val >= 90) tag = 'High';
+            else if (val >= 75) tag = 'Good';
+            else if (val <= 50) tag = 'Compact';
+            label.textContent = `${val}% (${tag})`;
+        }
+
+        // FAQ Accordion Toggle
+        function toggleFaq(btn) {
+            const item = btn.closest('.faq-item');
+            const isOpen = item.classList.contains('open');
+            document.querySelectorAll('.faq-item').forEach(el => el.classList.remove('open'));
+            if (!isOpen) item.classList.add('open');
+            playSound('click');
+        }
+
+        // Scroll Reveal Observer
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.12 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // Modal Helpers
+        function setProgress(percent, statusText) {
+            document.getElementById('progressBar').style.width = `${Math.min(100, Math.max(5, percent))}%`;
+            document.getElementById('progressPercent').textContent = `${Math.round(percent)}%`;
+            if (statusText) document.getElementById('progressStatusText').textContent = statusText;
+        }
+
+        function openProgressModal() {
+            const modal = document.getElementById('progressModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setProgress(8, 'Preparing your images...');
+        }
+
+        function closeProgressModal() {
+            const modal = document.getElementById('progressModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function closeSuccessModal() {
+            const modal = document.getElementById('successModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // Determine Target Bytes (1 MB = 1024 KB = 1024 * 1024 bytes)
+        function getTargetBytes() {
+            const val = document.getElementById('targetSizeSelect').value;
+            if (val === 'auto') return null;
+            if (val === '200kb') return 200 * 1024;
+            if (val === '500kb') return 500 * 1024;
+            if (val === '1mb') return 1024 * 1024;
+            if (val === '2mb') return 2 * 1024 * 1024;
+            if (val === '5mb') return 5 * 1024 * 1024;
+            if (val === 'custom') {
+                const rawNum = parseFloat(document.getElementById('customSizeValue').value);
+                const unit = document.getElementById('customSizeUnit').value;
+                if (isNaN(rawNum) || rawNum <= 0) return -1;
+                return unit === 'mb' ? Math.round(rawNum * 1024 * 1024) : Math.round(rawNum * 1024);
+            }
+            return null;
+        }
+
+        // Load HTMLImageElement from dataURL
+        function loadImageElement(src) {
+            return new Promise((resolve, reject) => {
+                const img = new Image();
+                img.onload = () => resolve(img);
+                img.onerror = reject;
+                img.src = src;
+            });
+        }
+
+        // Render rotated & scaled image to JPEG dataURL via offscreen canvas
+        function renderImageCanvas(imgEl, rotationDeg, scale, jpegQuality) {
+            const isRotated90 = (rotationDeg === 90 || rotationDeg === 270);
+            const rawW = isRotated90 ? imgEl.naturalHeight : imgEl.naturalWidth;
+            const rawH = isRotated90 ? imgEl.naturalWidth : imgEl.naturalHeight;
+
+            const outW = Math.max(120, Math.round(rawW * scale));
+            const outH = Math.max(120, Math.round(rawH * scale));
+
+            const canvas = document.createElement('canvas');
+            canvas.width = outW;
+            canvas.height = outH;
+            const ctx = canvas.getContext('2d');
+
+            // White background so transparent PNG/WEBP never turn black in JPEG
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, outW, outH);
+            ctx.imageSmoothingEnabled = true;
+            ctx.imageSmoothingQuality = 'high';
+
+            ctx.translate(outW / 2, outH / 2);
+            ctx.rotate((rotationDeg * Math.PI) / 180);
+
+            const drawW = isRotated90 ? outH : outW;
+            const drawH = isRotated90 ? outW : outH;
+            ctx.drawImage(imgEl, -drawW / 2, -drawH / 2, drawW, drawH);
+
+            return {
+                dataUrl: canvas.toDataURL('image/jpeg', Math.min(1, Math.max(0.05, jpegQuality))),
+                width: outW,
+                height: outH
+            };
+        }
+
+        // Build PDF Blob from preloaded image elements with exact scale & JPEG quality
+        function buildPdfBlob(loadedItems, scale, jpegQuality, options) {
+            const { jsPDF } = window.jspdf;
+            const { pageSize, orientationPref, marginMm } = options;
+
+            let doc = null;
+
+            loadedItems.forEach((item, idx) => {
+                const rendered = renderImageCanvas(item.imgEl, item.rotation, scale, jpegQuality);
+                const imgW = rendered.width;
+                const imgH = rendered.height;
+
+                // Determine page orientation
+                let pageOrient = orientationPref;
+                if (pageOrient === 'auto') {
+                    pageOrient = imgW > imgH ? 'landscape' : 'portrait';
+                }
+
+                // Determine jsPDF page format
+                let format = pageSize;
+                if (pageSize === 'fit') {
+                    const pxToMm = 0.264583;
+                    const pageWmm = Math.max(20, imgW * pxToMm + marginMm * 2);
+                    const pageHmm = Math.max(20, imgH * pxToMm + marginMm * 2);
+                    format = [pageWmm, pageHmm];
+                    pageOrient = pageWmm > pageHmm ? 'landscape' : 'portrait';
+                }
+
+                if (idx === 0) {
+                    doc = new jsPDF({
+                        orientation: pageOrient,
+                        unit: 'mm',
+                        format: format,
+                        compress: true
+                    });
+                } else {
+                    doc.addPage(format, pageOrient);
+                }
+
+                const pageW = doc.internal.pageSize.getWidth();
+                const pageH = doc.internal.pageSize.getHeight();
+                const availW = Math.max(10, pageW - marginMm * 2);
+                const availH = Math.max(10, pageH - marginMm * 2);
+
+                const imgRatio = imgW / imgH;
+                const boxRatio = availW / availH;
+
+                let drawW = availW;
+                let drawH = availH;
+                if (imgRatio > boxRatio) {
+                    drawH = availW / imgRatio;
+                } else {
+                    drawW = availH * imgRatio;
+                }
+
+                const offsetX = marginMm + (availW - drawW) / 2;
+                const offsetY = marginMm + (availH - drawH) / 2;
+
+                doc.addImage(rendered.dataUrl, 'JPEG', offsetX, offsetY, drawW, drawH, undefined, 'FAST');
+            });
+
+            return doc.output('blob');
+        }
+
+        // Helper: yield to browser UI thread so progress bar animates smoothly
+        function nextTick() {
+            return new Promise(resolve => setTimeout(resolve, 16));
+        }
+
+        // Precision Binary-Search PDF Generator
+        async function startPdfGeneration() {
+            if (images.length === 0) {
+                showToast('Please upload at least one image first.', 'alert-triangle');
+                return;
+            }
+
+            const targetBytes = getTargetBytes();
+            if (targetBytes === -1) {
+                showToast('Please enter a valid custom size in KB or MB.', 'alert-triangle');
+                document.getElementById('customSizeValue').focus();
+                return;
+            }
+
+            const pageSize = document.getElementById('pageSizeSelect').value;
+            const orientationPref = document.getElementById('orientationSelect').value;
+            const marginMm = parseFloat(document.getElementById('marginSelect').value) || 0;
+            const baseQuality = Math.min(1, Math.max(0.3, (parseInt(document.getElementById('qualitySlider').value, 10) || 92) / 100));
+            const rawName = (document.getElementById('pdfFileName').value || 'gdstomts_document').trim().replace(/[^a-zA-Z0-9_\-. ]/g, '');
+            generatedPdfName = rawName.toLowerCase().endsWith('.pdf') ? rawName : `${rawName || 'gdstomts_document'}.pdf`;
+
+            const options = { pageSize, orientationPref, marginMm };
+
+            openProgressModal();
+            await nextTick();
+
+            try {
+                // Preload all images once
+                setProgress(15, `Loading ${images.length} image${images.length > 1 ? 's' : ''}...`);
+                const loadedItems = [];
+                for (let i = 0; i < images.length; i++) {
+                    const imgEl = await loadImageElement(images[i].dataUrl);
+                    loadedItems.push({ imgEl, rotation: images[i].rotation });
+                }
+
+                let bestBlob = null;
+                let noteText = '';
+
+                if (targetBytes === null) {
+                    // Auto / Best Quality Mode
+                    setProgress(70, 'Creating high-quality PDF...');
+                    await nextTick();
+                    bestBlob = buildPdfBlob(loadedItems, 1.0, baseQuality, options);
+                } else {
+                    // Strict Target Mode: NEVER exceed targetBytes, aim for 95%–100% of targetBytes
+                    const sweetSpotMin = targetBytes * 0.95;
+                    setProgress(28, `Targeting ${formatBytes(targetBytes)} strictly...`);
+                    await nextTick();
+
+                    // Step 1: Test at scale 1.0 with high quality (0.98)
+                    let candidateBlob = buildPdfBlob(loadedItems, 1.0, 0.98, options);
+
+                    if (candidateBlob.size <= targetBytes) {
+                        bestBlob = candidateBlob;
+
+                        // If far below target, try smart minor scale-up (up to 1.6x) to approach 95%-100% cleanly without exceeding
+                        if (bestBlob.size < sweetSpotMin) {
+                            let sLow = 1.0;
+                            let sHigh = 1.6;
+                            for (let iter = 0; iter < 6; iter++) {
+                                const sMid = (sLow + sHigh) / 2;
+                                const testBlob = buildPdfBlob(loadedItems, sMid, 0.98, options);
+                                if (testBlob.size <= targetBytes) {
+                                    bestBlob = testBlob;
+                                    sLow = sMid;
+                                    if (bestBlob.size >= sweetSpotMin) break;
+                                } else {
+                                    sHigh = sMid;
+                                }
+                                setProgress(35 + iter * 8, `Fine-tuning sharpness (${formatBytes(bestBlob.size)})...`);
+                                await nextTick();
+                            }
+                        }
+                    } else {
+                        // Step 2: Binary search over JPEG quality at scale 1.0
+                        let foundUnder = null;
+                        let qLow = 0.08;
+                        let qHigh = 0.97;
+
+                        for (let iter = 0; iter < 9; iter++) {
+                            const qMid = (qLow + qHigh) / 2;
+                            const testBlob = buildPdfBlob(loadedItems, 1.0, qMid, options);
+                            if (testBlob.size <= targetBytes) {
+                                foundUnder = testBlob;
+                                qLow = qMid;
+                                if (testBlob.size >= sweetSpotMin) break;
+                            } else {
+                                qHigh = qMid;
+                            }
+                            setProgress(32 + iter * 4, `Optimizing quality (${formatBytes(testBlob.size)})...`);
+                            await nextTick();
+                        }
+
+                        if (foundUnder && foundUnder.size <= targetBytes) {
+                            bestBlob = foundUnder;
+                        } else {
+                            // Step 3: Scale down resolution iteratively, then binary-search quality inside the winning scale
+                            const scaleSteps = [0.85, 0.72, 0.60, 0.50, 0.40, 0.32, 0.25, 0.18, 0.12];
+                            let winningScale = 0.12;
+
+                            for (let sIdx = 0; sIdx < scaleSteps.length; sIdx++) {
+                                const sc = scaleSteps[sIdx];
+                                setProgress(68 + sIdx * 3, `Adjusting resolution to fit under ${formatBytes(targetBytes)}...`);
+                                await nextTick();
+
+                                // Check minimum quality at this scale first
+                                const lowCheck = buildPdfBlob(loadedItems, sc, 0.10, options);
+                                if (lowCheck.size <= targetBytes) {
+                                    winningScale = sc;
+                                    // Binary search quality up at winning scale to get as close to 95%-100% of targetBytes as possible
+                                    let bestAtScale = lowCheck;
+                                    let ql = 0.10;
+                                    let qh = 0.96;
+                                    for (let iter = 0; iter < 8; iter++) {
+                                        const qm = (ql + qh) / 2;
+                                        const tb = buildPdfBlob(loadedItems, winningScale, qm, options);
+                                        if (tb.size <= targetBytes) {
+                                            bestAtScale = tb;
+                                            ql = qm;
+                                            if (bestAtScale.size >= sweetSpotMin) break;
+                                        } else {
+                                            qh = qm;
+                                        }
+                                        await nextTick();
+                                    }
+                                    bestBlob = bestAtScale;
+                                    break;
+                                }
+                                bestBlob = lowCheck;
+                            }
+                        }
+                    }
+
+                    // Build clear comparison note for the user
+                    if (bestBlob.size <= targetBytes) {
+                        const pctOfTarget = ((bestBlob.size / targetBytes) * 100).toFixed(1);
+                        noteText = `✅ Strict Limit Met: ${formatBytes(bestBlob.size)} / ${formatBytes(targetBytes)} (${pctOfTarget}% of limit)`;
+                    } else {
+                        noteText = `⚠️ Smallest possible size with ${images.length} page(s) is ${formatBytes(bestBlob.size)} (target: ${formatBytes(targetBytes)}).`;
+                    }
+                }
+
+                setProgress(100, 'Done!');
+                await nextTick();
+
+                generatedPdfBlob = bestBlob;
+
+                // Update Success Modal Summary
+                document.getElementById('finalPdfSizeText').textContent = targetBytes
+                    ? `${formatBytes(bestBlob.size)} (Limit: ${formatBytes(targetBytes)})`
+                    : formatBytes(bestBlob.size);
+                document.getElementById('finalPdfPagesText').textContent = `${images.length} Page${images.length > 1 ? 's' : ''}`;
+
+                const noteEl = document.getElementById('compressionNote');
+                if (noteText) {
+                    noteEl.textContent = noteText;
+                    noteEl.classList.remove('hidden');
+                } else {
+                    noteEl.classList.add('hidden');
+                }
+
+                closeProgressModal();
+                playSound('success');
+
+                const successModal = document.getElementById('successModal');
+                successModal.classList.remove('hidden');
+                successModal.classList.add('flex');
+                lucide.createIcons();
+
+            } catch (err) {
+                console.error(err);
+                closeProgressModal();
+                showToast('Error generating PDF. Please try again.', 'alert-triangle');
+            }
+        }
+
+        function downloadGeneratedPdf() {
+            if (!generatedPdfBlob) return;
+            const url = URL.createObjectURL(generatedPdfBlob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = generatedPdfName;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            playSound('click');
+            showToast(`Downloaded ${generatedPdfName}!`, 'download');
+        }
+    </script>
+</body>
+</html>
