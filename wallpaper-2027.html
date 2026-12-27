@@ -1,0 +1,958 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>2027 Name Wallpaper Generator — GDS Daily</title>
+    <meta name="description" content="Create your personalized HD Happy New Year 2027 Name Wallpaper for Mobile & Desktop for free! Powered by GDS Daily (@gdstomts.daily).">
+
+    <!-- Google Fonts: Poppins, Cinzel, Playfair Display, Great Vibes, and Noto Sans Devanagari (Hindi) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Great+Vibes&family=Noto+Sans+Devanagari:wght@600;800&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Poppins:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <style>
+        body {
+            font-family: 'Poppins', 'Noto Sans Devanagari', sans-serif;
+            background: radial-gradient(circle at top left, #0f172a 0%, #050816 55%, #020617 100%);
+            color: #f8fafc;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Cards */
+        .glass-panel {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(251, 191, 36, 0.22);
+            box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+        }
+
+        /* Gold Shimmer Text */
+        .gold-gradient-text {
+            background: linear-gradient(90deg, #fef08a, #f59e0b, #fbbf24, #fde047);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        /* Active Swatch Ring */
+        .swatch-active {
+            ring: 2px solid #fbbf24;
+            box-shadow: 0 0 0 3px #fbbf24, 0 8px 20px rgba(251, 191, 36, 0.35);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive Canvas Preview Frame */
+        #wallpaperCanvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            border-radius: 1rem;
+        }
+
+        /* Confetti Overlay */
+        #confettiCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 60;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-950">
+
+    <!-- Confetti Burst Canvas -->
+    <canvas id="confettiCanvas"></canvas>
+
+    <!-- ==================== TOP NAVIGATION BAR ==================== -->
+    <header class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-lg border-b border-amber-400/15">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <!-- Left: Back to Home -->
+            <a href="index.html"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs sm:text-sm font-bold text-slate-100 transition-all active:scale-95">
+                <span>←</span>
+                <span>Home</span>
+            </a>
+
+            <!-- Center: App Title -->
+            <div class="text-center flex-1 px-1">
+                <h1 class="text-sm sm:text-lg font-extrabold tracking-tight gold-gradient-text truncate">
+                    ✨ 2027 Wallpaper Maker
+                </h1>
+            </div>
+
+            <!-- Right: Instagram Follow CTA -->
+            <a href="https://instagram.com/gdstomts.daily" target="_blank" rel="noopener noreferrer"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 via-orange-400 to-pink-500 hover:brightness-110 text-slate-950 text-xs font-extrabold shadow-md shadow-amber-500/20 transition-all active:scale-95">
+                <span>📸</span>
+                <span class="hidden sm:inline">Follow @gdstomts.daily</span>
+                <span class="sm:hidden">Follow</span>
+            </a>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <main class="max-w-6xl mx-auto px-4 py-6 sm:py-8">
+
+        <!-- Hero Intro -->
+        <div class="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
+            <span class="inline-block px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold uppercase tracking-widest mb-2">
+                100% Free • Full HD • Instant Download
+            </span>
+            <h2 class="text-2xl sm:text-3xl font-black text-white leading-tight">
+                Create Your Personalized <span class="gold-gradient-text">2027</span> Wallpaper
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1.5">
+                Type your name in English or Hindi, pick a luxury theme, and download a crisp HD lockscreen or desktop wallpaper!
+            </p>
+        </div>
+
+        <!-- Two-Column Responsive Layout -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+            <!-- ==================== LIVE PREVIEW & ACTIONS (TOP ON MOBILE, RIGHT ON DESKTOP) ==================== -->
+            <section class="lg:col-span-5 lg:order-2 lg:sticky lg:top-20 flex flex-col items-center">
+                <div class="glass-panel rounded-3xl p-4 sm:p-5 w-full flex flex-col items-center">
+                    <div class="w-full flex items-center justify-between mb-3">
+                        <span class="text-xs font-bold uppercase tracking-wider text-amber-300">
+                            👁️ Live HD Preview
+                        </span>
+                        <span id="resolutionBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-white/10">
+                            1080 × 1920 (9:16)
+                        </span>
+                    </div>
+
+                    <!-- Sleek Device Preview Frame -->
+                    <div id="previewFrame" class="w-full max-w-[260px] sm:max-w-[290px] p-2 rounded-[1.6rem] bg-slate-900 border-2 border-slate-700/80 shadow-2xl transition-all duration-300">
+                        <canvas id="wallpaperCanvas" width="1080" height="1920"></canvas>
+                    </div>
+
+                    <!-- Primary Action Buttons -->
+                    <div class="w-full mt-5 space-y-2.5">
+                        <button type="button" onclick="downloadWallpaper()"
+                            class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-amber-300 via-amber-400 to-orange-500 hover:brightness-110 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all active:scale-95">
+                            <span>⬇️</span>
+                            <span>Download HD Wallpaper (Free)</span>
+                        </button>
+
+                        <button type="button" onclick="shareOnWhatsApp()"
+                            class="w-full py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-all active:scale-95">
+                            <span>📲</span>
+                            <span>Share with Friends on WhatsApp</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== INTERACTIVE CONTROLS PANEL ==================== -->
+            <section class="lg:col-span-7 lg:order-1 space-y-5">
+                <div class="glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+
+                    <!-- 1. Name Input -->
+                    <div>
+                        <label for="nameInput" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">
+                            1. Your Name (English / हिंदी)
+                        </label>
+                        <input type="text" id="nameInput" maxlength="28" value="ROSHAN"
+                            placeholder="Enter Your Name (e.g., Roshan / रोशन)"
+                            class="w-full rounded-2xl bg-slate-900/90 border border-slate-700 focus:border-amber-400 px-4 py-3 text-base font-bold text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/30 transition-all">
+                    </div>
+
+                    <!-- 2. Tagline / Wish Selector -->
+                    <div>
+                        <label for="taglineSelect" class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">
+                            2. Tagline / 2027 Vibe
+                        </label>
+                        <select id="taglineSelect"
+                            class="w-full rounded-2xl bg-slate-900/90 border border-slate-700 focus:border-amber-400 px-4 py-3 text-sm font-semibold text-white focus:outline-none focus:ring-2 focus:ring-amber-400/30 transition-all">
+                            <option value="MY YEAR, MY RULES">MY YEAR, MY RULES</option>
+                            <option value="UNSTOPPABLE 2027">UNSTOPPABLE 2027</option>
+                            <option value="DREAM BIG • WORK HARD">DREAM BIG • WORK HARD</option>
+                            <option value="NEW CHAPTER BEGINS">NEW CHAPTER BEGINS</option>
+                            <option value="SUCCESS LOADING... 2027">SUCCESS LOADING... 2027</option>
+                            <option value="HAPPY NEW YEAR 2027">HAPPY NEW YEAR 2027</option>
+                            <option value="CUSTOM">✏️ Write Custom Tagline...</option>
+                        </select>
+
+                        <!-- Custom Tagline Input (Shown when CUSTOM is selected) -->
+                        <input type="text" id="customTaglineInput" maxlength="40"
+                            placeholder="Type your custom 2027 wish or quote..."
+                            class="hidden mt-2.5 w-full rounded-2xl bg-slate-900/90 border border-amber-400/50 px-4 py-2.5 text-sm font-semibold text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-400/30">
+                    </div>
+
+                    <!-- 3. Size / Format Toggle -->
+                    <div>
+                        <span class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">
+                            3. Wallpaper Size
+                        </span>
+                        <div class="grid grid-cols-2 gap-3">
+                            <button type="button" id="btnMobileSize" onclick="setSize('mobile')"
+                                class="py-3 px-3 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-amber-200 text-xs sm:text-sm font-extrabold flex flex-col items-center justify-center gap-0.5 transition-all">
+                                <span>📱 Mobile Lockscreen</span>
+                                <span class="text-[10px] font-semibold opacity-80">9:16 • 1080×1920 HD</span>
+                            </button>
+                            <button type="button" id="btnDesktopSize" onclick="setSize('desktop')"
+                                class="py-3 px-3 rounded-2xl border border-slate-700 bg-slate-900/70 text-slate-300 hover:bg-slate-800 text-xs sm:text-sm font-extrabold flex flex-col items-center justify-center gap-0.5 transition-all">
+                                <span>💻 Desktop / Laptop</span>
+                                <span class="text-[10px] font-semibold opacity-75">16:9 • 1920×1080 HD</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 4. 6 Rich HD Themes -->
+                    <div>
+                        <span class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2.5">
+                            4. Choose Luxury Theme
+                        </span>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3" id="themeGrid">
+                            <button type="button" data-theme="midnightGold" onclick="setTheme('midnightGold')"
+                                class="theme-btn swatch-active p-3 rounded-2xl text-left border border-white/15 transition-all"
+                                style="background: linear-gradient(135deg, #0a1128 0%, #1e3a8a 60%, #b45309 100%);">
+                                <span class="block text-xs font-black text-amber-200">👑 Royal Gold</span>
+                                <span class="block text-[10px] text-white/75">Midnight &amp; Fireworks</span>
+                            </button>
+
+                            <button type="button" data-theme="cosmicGalaxy" onclick="setTheme('cosmicGalaxy')"
+                                class="theme-btn p-3 rounded-2xl text-left border border-white/15 transition-all"
+                                style="background: linear-gradient(135deg, #1e1b4b 0%, #581c87 60%, #be185d 100%);">
+                                <span class="block text-xs font-black text-fuchsia-200">🌌 Cosmic Galaxy</span>
+                                <span class="block text-[10px] text-white/75">Nebula &amp; Stars</span>
+                            </button>
+
+                            <button type="button" data-theme="emeraldLuxury" onclick="setTheme('emeraldLuxury')"
+                                class="theme-btn p-3 rounded-2xl text-left border border-white/15 transition-all"
+                                style="background: linear-gradient(135deg, #022c22 0%, #065f46 65%, #d97706 100%);">
+                                <span class="block text-xs font-black text-emerald-200">💎 Emerald Gold</span>
+                                <span class="block text-[10px] text-white/75">Art-Deco Luxury</span>
+                            </button>
+
+                            <button type="button" data-theme="neonCyberpunk" onclick="setTheme('neonCyberpunk')"
+                                class="theme-btn p-3 rounded-2xl text-left border border-white/15 transition-all"
+                                style="background: linear-gradient(135deg, #09090b 0%, #083344 55%, #db2777 100%);">
+                                <span class="block text-xs font-black text-cyan-200">⚡ Neon Cyber</span>
+                                <span class="block text-[10px] text-white/75">Cyan &amp; Magenta Grid</span>
+                            </button>
+
+                            <button type="button" data-theme="sunsetFire" onclick="setTheme('sunsetFire')"
+                                class="theme-btn p-3 rounded-2xl text-left border border-white/15 transition-all"
+                                style="background: linear-gradient(135deg, #450a0a 0%, #9a3412 55%, #f59e0b 100%);">
+                                <span class="block text-xs font-black text-orange-100">🔥 Sunset Fire</span>
+                                <span class="block text-[10px] text-white/75">Golden Bokeh Lights</span>
+                            </button>
+
+                            <button type="button" data-theme="roseGold" onclick="setTheme('roseGold')"
+                                class="theme-btn p-3 rounded-2xl text-left border border-white/15 transition-all"
+                                style="background: linear-gradient(135deg, #4c0519 0%, #881337 55%, #f43f5e 100%);">
+                                <span class="block text-xs font-black text-rose-100">🌹 Rose Gold</span>
+                                <span class="block text-[10px] text-white/75">Velvet &amp; Rings</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 5. Font Style Selector -->
+                    <div>
+                        <span class="block text-xs font-extrabold uppercase tracking-wider text-amber-300 mb-2">
+                            5. Name Font Style
+                        </span>
+                        <div class="grid grid-cols-3 gap-2.5">
+                            <button type="button" id="fontRoyal" onclick="setFontStyle('royal')"
+                                class="font-btn py-2.5 px-2 rounded-xl border-2 border-amber-400 bg-amber-400/15 text-amber-200 text-xs font-bold transition-all"
+                                style="font-family: 'Cinzel', serif;">
+                                Royal Serif
+                            </button>
+                            <button type="button" id="fontModern" onclick="setFontStyle('modern')"
+                                class="font-btn py-2.5 px-2 rounded-xl border border-slate-700 bg-slate-900/70 text-slate-300 hover:bg-slate-800 text-xs font-black transition-all"
+                                style="font-family: 'Poppins', sans-serif;">
+                                Modern Bold
+                            </button>
+                            <button type="button" id="fontScript" onclick="setFontStyle('script')"
+                                class="font-btn py-2.5 px-2 rounded-xl border border-slate-700 bg-slate-900/70 text-slate-300 hover:bg-slate-800 text-sm transition-all"
+                                style="font-family: 'Great Vibes', cursive;">
+                                Stylish Script
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </section>
+        </div>
+
+        <!-- ==================== CLEAN GROWTH & MONETIZATION SECTION ==================== -->
+        <section class="mt-8 glass-panel rounded-3xl p-5 sm:p-6">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                <div>
+                    <h3 class="text-base sm:text-lg font-black text-white">
+                        🎁 Free Bonus &amp; Featured Picks
+                    </h3>
+                    <p class="text-xs text-slate-400">
+                        Handpicked resources &amp; daily updates by <strong class="text-amber-300">GDS Daily</strong>
+                    </p>
+                </div>
+                <!-- Cross-Link Pill to 2027 Secret Future Prediction Page -->
+                <a href="new-year-2027.html"
+                    class="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-gradient-to-r from-purple-500/25 via-pink-500/25 to-amber-500/25 hover:from-purple-500/40 hover:to-amber-500/40 border border-amber-300/40 text-amber-200 text-xs font-extrabold transition-all active:scale-95">
+                    🔮 Apna 2027 Secret Future Prediction Dekhein →
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Replace href with Cosmofeed/Razorpay ₹49 Revision Pack link later -->
+                <a href="https://instagram.com/gdstomts.daily" target="_blank" rel="noopener noreferrer"
+                    class="group p-4 sm:p-5 rounded-2xl bg-slate-900/80 hover:bg-slate-800/90 border border-amber-400/30 hover:border-amber-400/70 transition-all flex flex-col justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">📚</span>
+                        <div>
+                            <h4 class="text-sm sm:text-base font-extrabold text-amber-200 group-hover:text-amber-300">
+                                Free 2027 Notes &amp; Exam Updates
+                            </h4>
+                            <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+                                Follow @gdstomts.daily on Instagram for daily free study notes, quizzes &amp; tools!
+                            </p>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center justify-center w-full py-2.5 px-3 rounded-xl bg-amber-400/15 group-hover:bg-amber-400 text-amber-300 group-hover:text-slate-950 text-xs font-extrabold border border-amber-400/30 transition-all">
+                        Follow for Free 2027 Notes →
+                    </span>
+                </a>
+
+                <!-- Replace href with Affiliate or Bonus link later -->
+                <a href="https://instagram.com/gdstomts.daily" target="_blank" rel="noopener noreferrer"
+                    class="group p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-pink-500/10 to-purple-500/10 hover:brightness-110 border border-pink-400/30 hover:border-pink-400/70 transition-all flex flex-col justify-between gap-3">
+                    <div class="flex items-start gap-3">
+                        <span class="text-2xl">🔥</span>
+                        <div>
+                            <h4 class="text-sm sm:text-base font-extrabold text-pink-200">
+                                Daily Viral Reels &amp; AI Tools
+                            </h4>
+                            <p class="text-xs text-slate-300 mt-1 leading-relaxed">
+                                Join our GDS Daily community on Instagram for exclusive 2027 surprises &amp; updates.
+                            </p>
+                        </div>
+                    </div>
+                    <span class="inline-flex items-center justify-center w-full py-2.5 px-3 rounded-xl bg-pink-500/20 group-hover:bg-pink-400 text-pink-200 group-hover:text-slate-950 text-xs font-extrabold border border-pink-400/30 transition-all">
+                        Visit @gdstomts.daily →
+                    </span>
+                </a>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center py-6 px-4 text-xs text-slate-500">
+        Made with ❤️ by <a href="https://instagram.com/gdstomts.daily" target="_blank" rel="noopener noreferrer" class="text-amber-300 font-bold hover:underline">GDS Daily (@gdstomts.daily)</a>
+    </footer>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-slate-900/95 border border-amber-400/60 text-amber-200 text-xs sm:text-sm font-extrabold shadow-2xl whitespace-nowrap"></div>
+
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        const state = {
+            name: 'ROSHAN',
+            tagline: 'MY YEAR, MY RULES',
+            size: 'mobile', // 'mobile' (1080x1920) | 'desktop' (1920x1080)
+            theme: 'midnightGold',
+            fontStyle: 'royal' // 'royal' | 'modern' | 'script'
+        };
+
+        const canvas = document.getElementById('wallpaperCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // ==================== SEEDED PRNG (PREVENTS FLICKERING WHILE TYPING) ====================
+        function createSeededRandom(seed) {
+            let a = seed;
+            return function () {
+                a |= 0;
+                a = (a + 0x6D2B79F5) | 0;
+                let t = Math.imul(a ^ (a >>> 15), 1 | a);
+                t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        // ==================== 6 RICH HD THEMES ====================
+        const THEMES = {
+            midnightGold: {
+                seed: 101,
+                bgStops: ['#050816', '#0f1f4b', '#172554', '#090d1f'],
+                borderColor: '#fbbf24',
+                yearGrad: ['#fef08a', '#f59e0b', '#fde047'],
+                nameGrad: ['#ffffff', '#fef08a', '#f59e0b'],
+                glowColor: 'rgba(251, 191, 36, 0.75)',
+                taglineColor: '#fde68a',
+                effect: 'fireworks'
+            },
+            cosmicGalaxy: {
+                seed: 202,
+                bgStops: ['#09031c', '#2e1065', '#4c1d95', '#0f0524'],
+                borderColor: '#e879f9',
+                yearGrad: ['#f5d0fe', '#c084fc', '#fbbf24'],
+                nameGrad: ['#ffffff', '#f5d0fe', '#e879f9'],
+                glowColor: 'rgba(232, 121, 249, 0.8)',
+                taglineColor: '#fbcfe8',
+                effect: 'galaxy'
+            },
+            emeraldLuxury: {
+                seed: 303,
+                bgStops: ['#021c15', '#064e3b', '#047857', '#022c22'],
+                borderColor: '#f59e0b',
+                yearGrad: ['#fef08a', '#f59e0b', '#d97706'],
+                nameGrad: ['#ffffff', '#fef9c3', '#fbbf24'],
+                glowColor: 'rgba(245, 158, 11, 0.7)',
+                taglineColor: '#a7f3d0',
+                effect: 'emerald'
+            },
+            neonCyberpunk: {
+                seed: 404,
+                bgStops: ['#05050a', '#0a192f', '#1a0b2e', '#05050a'],
+                borderColor: '#22d3ee',
+                yearGrad: ['#22d3ee', '#e879f9', '#f472b6'],
+                nameGrad: ['#ffffff', '#67e8f9', '#f472b6'],
+                glowColor: 'rgba(34, 211, 238, 0.85)',
+                taglineColor: '#67e8f9',
+                effect: 'cyberpunk'
+            },
+            sunsetFire: {
+                seed: 505,
+                bgStops: ['#2b0606', '#7c2d12', '#c2410c', '#290a0a'],
+                borderColor: '#fdba74',
+                yearGrad: ['#fef08a', '#fb923c', '#fde047'],
+                nameGrad: ['#ffffff', '#ffedd5', '#fdba74'],
+                glowColor: 'rgba(251, 146, 60, 0.8)',
+                taglineColor: '#fed7aa',
+                effect: 'bokeh'
+            },
+            roseGold: {
+                seed: 606,
+                bgStops: ['#2a0411', '#6b0f2a', '#9f1239', '#310616'],
+                borderColor: '#fda4af',
+                yearGrad: ['#ffe4e6', '#fda4af', '#fbbf24'],
+                nameGrad: ['#ffffff', '#ffe4e6', '#fda4af'],
+                glowColor: 'rgba(253, 164, 175, 0.75)',
+                taglineColor: '#fecdd3',
+                effect: 'rosegold'
+            }
+        };
+
+        // ==================== CANVAS DRAWING ENGINE ====================
+        function renderWallpaper() {
+            const isMobile = state.size === 'mobile';
+            const W = isMobile ? 1080 : 1920;
+            const H = isMobile ? 1920 : 1080;
+
+            if (canvas.width !== W || canvas.height !== H) {
+                canvas.width = W;
+                canvas.height = H;
+            }
+
+            const theme = THEMES[state.theme];
+            const rand = createSeededRandom(theme.seed + (isMobile ? 0 : 50));
+
+            // 1. Rich Multi-Stop Background Gradient
+            const bgGrad = ctx.createLinearGradient(0, 0, W * 0.4, H);
+            theme.bgStops.forEach((col, i) => {
+                bgGrad.addColorStop(i / (theme.bgStops.length - 1), col);
+            });
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, W, H);
+
+            // Subtle radial centerpiece aura
+            const aura = ctx.createRadialGradient(W / 2, H * 0.46, W * 0.05, W / 2, H * 0.46, Math.max(W, H) * 0.55);
+            aura.addColorStop(0, theme.glowColor.replace(/[\d.]+\)$/, '0.22)'));
+            aura.addColorStop(1, 'rgba(0,0,0,0)');
+            ctx.fillStyle = aura;
+            ctx.fillRect(0, 0, W, H);
+
+            // 2. Procedural Theme Effects
+            drawThemeEffects(theme.effect, W, H, rand, theme);
+
+            // 3. Decorative Luxury Border & Corner Accents
+            drawLuxuryFrame(W, H, theme.borderColor, isMobile);
+
+            // 4. Top Accent Label
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const topY = isMobile ? H * 0.22 : H * 0.19;
+            ctx.font = `700 ${isMobile ? 28 : 26}px 'Poppins', sans-serif`;
+            ctx.fillStyle = theme.taglineColor;
+            ctx.letterSpacing = '6px';
+            ctx.fillText('✦  WELCOME TO  ✦', W / 2, topY);
+            ctx.restore();
+
+            // 5. Prominent Glowing "2027" Centerpiece
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            const yearY = isMobile ? H * 0.34 : H * 0.37;
+            const yearFontSize = isMobile ? 250 : 230;
+            ctx.font = `900 ${yearFontSize}px 'Cinzel', 'Playfair Display', serif`;
+
+            const yGrad = ctx.createLinearGradient(W * 0.25, yearY - 110, W * 0.75, yearY + 110);
+            yGrad.addColorStop(0, theme.yearGrad[0]);
+            yGrad.addColorStop(0.5, theme.yearGrad[1]);
+            yGrad.addColorStop(1, theme.yearGrad[2]);
+
+            ctx.shadowColor = theme.glowColor;
+            ctx.shadowBlur = 45;
+            ctx.fillStyle = yGrad;
+            ctx.fillText('2027', W / 2, yearY);
+
+            // Subtle bright stroke highlight
+            ctx.shadowBlur = 0;
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.strokeText('2027', W / 2, yearY);
+            ctx.restore();
+
+            // Decorative Divider Line
+            const divY = isMobile ? H * 0.445 : H * 0.52;
+            const divW = isMobile ? W * 0.42 : W * 0.24;
+            ctx.save();
+            const lineGrad = ctx.createLinearGradient(W / 2 - divW / 2, divY, W / 2 + divW / 2, divY);
+            lineGrad.addColorStop(0, 'rgba(255,255,255,0)');
+            lineGrad.addColorStop(0.5, theme.borderColor);
+            lineGrad.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.strokeStyle = lineGrad;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(W / 2 - divW / 2, divY);
+            ctx.lineTo(W / 2 + divW / 2, divY);
+            ctx.stroke();
+
+            // Center diamond
+            ctx.fillStyle = theme.borderColor;
+            ctx.translate(W / 2, divY);
+            ctx.rotate(Math.PI / 4);
+            ctx.fillRect(-8, -8, 16, 16);
+            ctx.restore();
+
+            // 6. Personalized User Name (Auto-Scaling for Long Names + Hindi Support)
+            const displayName = (state.name.trim() || 'YOUR NAME');
+            const nameY = isMobile ? H * 0.545 : H * 0.65;
+            const maxNameWidth = W * 0.80;
+
+            let fontFamily = "'Cinzel', 'Noto Sans Devanagari', serif";
+            let fontWeight = '900';
+            let baseSize = isMobile ? 145 : 130;
+
+            if (state.fontStyle === 'modern') {
+                fontFamily = "'Poppins', 'Noto Sans Devanagari', sans-serif";
+                fontWeight = '900';
+                baseSize = isMobile ? 140 : 125;
+            } else if (state.fontStyle === 'script') {
+                fontFamily = "'Great Vibes', 'Noto Sans Devanagari', cursive";
+                fontWeight = '400';
+                baseSize = isMobile ? 175 : 155;
+            }
+
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+
+            let currentSize = baseSize;
+            ctx.font = `${fontWeight} ${currentSize}px ${fontFamily}`;
+            while (ctx.measureText(displayName).width > maxNameWidth && currentSize > 42) {
+                currentSize -= 4;
+                ctx.font = `${fontWeight} ${currentSize}px ${fontFamily}`;
+            }
+
+            const nGrad = ctx.createLinearGradient(0, nameY - currentSize / 2, 0, nameY + currentSize / 2);
+            nGrad.addColorStop(0, theme.nameGrad[0]);
+            nGrad.addColorStop(0.55, theme.nameGrad[1]);
+            nGrad.addColorStop(1, theme.nameGrad[2]);
+
+            ctx.shadowColor = theme.glowColor;
+            ctx.shadowBlur = 32;
+            ctx.fillStyle = nGrad;
+            ctx.fillText(displayName, W / 2, nameY);
+            ctx.restore();
+
+            // 7. Tagline / Wish Pill
+            const taglineText = (state.tagline.trim() || 'MY YEAR, MY RULES').toUpperCase();
+            const tagY = isMobile ? H * 0.655 : H * 0.785;
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            let tagSize = isMobile ? 34 : 30;
+            ctx.font = `700 ${tagSize}px 'Poppins', 'Noto Sans Devanagari', sans-serif`;
+            while (ctx.measureText(taglineText).width > W * 0.76 && tagSize > 18) {
+                tagSize -= 2;
+                ctx.font = `700 ${tagSize}px 'Poppins', 'Noto Sans Devanagari', sans-serif`;
+            }
+
+            const textW = ctx.measureText(taglineText).width;
+            const pillW = textW + 76;
+            const pillH = tagSize + 36;
+            const pillX = W / 2 - pillW / 2;
+            const pillY = tagY - pillH / 2;
+
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+            ctx.strokeStyle = theme.borderColor;
+            ctx.lineWidth = 2;
+            drawRoundedRect(ctx, pillX, pillY, pillW, pillH, pillH / 2);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = theme.taglineColor;
+            ctx.fillText(taglineText, W / 2, tagY + 1);
+            ctx.restore();
+
+            // 8. Subtle Classy Watermark
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = `600 ${isMobile ? 24 : 20}px 'Poppins', sans-serif`;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.42)';
+            ctx.fillText('@gdstomts.daily', W / 2, H - (isMobile ? 95 : 58));
+            ctx.restore();
+        }
+
+        // Helper: Rounded Rectangle
+        function drawRoundedRect(c, x, y, w, h, r) {
+            c.beginPath();
+            c.moveTo(x + r, y);
+            c.lineTo(x + w - r, y);
+            c.quadraticCurveTo(x + w, y, x + w, y + r);
+            c.lineTo(x + w, y + h - r);
+            c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            c.lineTo(x + r, y + h);
+            c.quadraticCurveTo(x, y + h, x, y + h - r);
+            c.lineTo(x, y + r);
+            c.quadraticCurveTo(x, y, x + r, y);
+            c.closePath();
+        }
+
+        // Helper: Luxury Corner Frame
+        function drawLuxuryFrame(W, H, color, isMobile) {
+            const pad = isMobile ? 54 : 42;
+            const cornerLen = isMobile ? 90 : 75;
+            ctx.save();
+            ctx.strokeStyle = color;
+            ctx.globalAlpha = 0.45;
+            ctx.lineWidth = 3;
+            ctx.strokeRect(pad, pad, W - pad * 2, H - pad * 2);
+
+            // Inner bright corner brackets
+            ctx.globalAlpha = 0.9;
+            ctx.lineWidth = 6;
+            const p2 = pad + 14;
+            const corners = [
+                [p2, p2, 1, 1],
+                [W - p2, p2, -1, 1],
+                [p2, H - p2, 1, -1],
+                [W - p2, H - p2, -1, -1]
+            ];
+            corners.forEach(([x, y, dx, dy]) => {
+                ctx.beginPath();
+                ctx.moveTo(x, y + dy * cornerLen);
+                ctx.lineTo(x, y);
+                ctx.lineTo(x + dx * cornerLen, y);
+                ctx.stroke();
+            });
+            ctx.restore();
+        }
+
+        // Helper: Procedural Background Effects per Theme
+        function drawThemeEffects(effect, W, H, rand, theme) {
+            ctx.save();
+
+            if (effect === 'fireworks') {
+                // Twinkling stars
+                for (let i = 0; i < 120; i++) {
+                    ctx.fillStyle = `rgba(254, 240, 138, ${0.2 + rand() * 0.7})`;
+                    ctx.beginPath();
+                    ctx.arc(rand() * W, rand() * H, 1 + rand() * 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+                // Golden fireworks bursts
+                const bursts = [
+                    [W * 0.18, H * 0.18, 120],
+                    [W * 0.84, H * 0.22, 140],
+                    [W * 0.22, H * 0.82, 130],
+                    [W * 0.80, H * 0.78, 115]
+                ];
+                bursts.forEach(([bx, by, radius]) => {
+                    const rays = 28;
+                    for (let r = 0; r < rays; r++) {
+                        const angle = (Math.PI * 2 * r) / rays + rand() * 0.15;
+                        const len = radius * (0.55 + rand() * 0.55);
+                        const g = ctx.createLinearGradient(bx, by, bx + Math.cos(angle) * len, by + Math.sin(angle) * len);
+                        g.addColorStop(0, 'rgba(254, 240, 138, 0.85)');
+                        g.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                        ctx.strokeStyle = g;
+                        ctx.lineWidth = 2.5;
+                        ctx.beginPath();
+                        ctx.moveTo(bx, by);
+                        ctx.lineTo(bx + Math.cos(angle) * len, by + Math.sin(angle) * len);
+                        ctx.stroke();
+                    }
+                });
+            } else if (effect === 'galaxy') {
+                // Nebula clouds
+                for (let i = 0; i < 6; i++) {
+                    const nx = rand() * W;
+                    const ny = rand() * H;
+                    const nr = 250 + rand() * 350;
+                    const ng = ctx.createRadialGradient(nx, ny, 10, nx, ny, nr);
+                    ng.addColorStop(0, i % 2 === 0 ? 'rgba(192, 132, 252, 0.24)' : 'rgba(236, 72, 153, 0.2)');
+                    ng.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = ng;
+                    ctx.fillRect(0, 0, W, H);
+                }
+                // Dense starfield
+                for (let i = 0; i < 220; i++) {
+                    ctx.fillStyle = `rgba(255, 255, 255, ${0.25 + rand() * 0.75})`;
+                    ctx.beginPath();
+                    ctx.arc(rand() * W, rand() * H, 0.8 + rand() * 2.8, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (effect === 'emerald') {
+                // Subtle Art-Deco geometric diamond lines
+                ctx.strokeStyle = 'rgba(251, 191, 36, 0.12)';
+                ctx.lineWidth = 2;
+                const step = 120;
+                for (let x = -H; x < W + H; x += step) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x + H, H);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.moveTo(x + H, 0);
+                    ctx.lineTo(x, H);
+                    ctx.stroke();
+                }
+                // Golden sparkles
+                for (let i = 0; i < 90; i++) {
+                    ctx.fillStyle = `rgba(253, 224, 71, ${0.25 + rand() * 0.65})`;
+                    ctx.beginPath();
+                    ctx.arc(rand() * W, rand() * H, 1.5 + rand() * 3.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (effect === 'cyberpunk') {
+                // Neon perspective grid
+                ctx.strokeStyle = 'rgba(34, 211, 238, 0.16)';
+                ctx.lineWidth = 2;
+                for (let y = 0; y < H; y += 90) {
+                    ctx.beginPath();
+                    ctx.moveTo(0, y);
+                    ctx.lineTo(W, y);
+                    ctx.stroke();
+                }
+                for (let x = 0; x < W; x += 90) {
+                    ctx.beginPath();
+                    ctx.moveTo(x, 0);
+                    ctx.lineTo(x, H);
+                    ctx.stroke();
+                }
+                // Neon glowing orbs
+                const orbs = [[W * 0.2, H * 0.2, '#22d3ee'], [W * 0.82, H * 0.8, '#ec4899']];
+                orbs.forEach(([ox, oy, col]) => {
+                    const og = ctx.createRadialGradient(ox, oy, 10, ox, oy, 380);
+                    og.addColorStop(0, col + '44');
+                    og.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = og;
+                    ctx.fillRect(0, 0, W, H);
+                });
+            } else if (effect === 'bokeh') {
+                // Warm golden bokeh celebration circles
+                for (let i = 0; i < 55; i++) {
+                    const bx = rand() * W;
+                    const by = rand() * H;
+                    const br = 20 + rand() * 90;
+                    ctx.fillStyle = `rgba(253, 186, 116, ${0.05 + rand() * 0.14})`;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, br, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            } else if (effect === 'rosegold') {
+                // Soft golden rings + stars
+                ctx.strokeStyle = 'rgba(253, 164, 175, 0.22)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(W / 2, H * 0.45, Math.min(W, H) * 0.36, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.arc(W / 2, H * 0.45, Math.min(W, H) * 0.40, 0, Math.PI * 2);
+                ctx.stroke();
+
+                for (let i = 0; i < 110; i++) {
+                    ctx.fillStyle = `rgba(255, 228, 230, ${0.2 + rand() * 0.7})`;
+                    ctx.beginPath();
+                    ctx.arc(rand() * W, rand() * H, 1 + rand() * 3, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
+
+            ctx.restore();
+        }
+
+        // ==================== UI CONTROL HANDLERS ====================
+        document.getElementById('nameInput').addEventListener('input', (e) => {
+            state.name = e.target.value;
+            renderWallpaper();
+        });
+
+        const taglineSelect = document.getElementById('taglineSelect');
+        const customTaglineInput = document.getElementById('customTaglineInput');
+
+        taglineSelect.addEventListener('change', (e) => {
+            if (e.target.value === 'CUSTOM') {
+                customTaglineInput.classList.remove('hidden');
+                customTaglineInput.focus();
+                state.tagline = customTaglineInput.value || 'MY YEAR, MY RULES';
+            } else {
+                customTaglineInput.classList.add('hidden');
+                state.tagline = e.target.value;
+            }
+            renderWallpaper();
+        });
+
+        customTaglineInput.addEventListener('input', (e) => {
+            state.tagline = e.target.value;
+            renderWallpaper();
+        });
+
+        function setSize(size) {
+            state.size = size;
+            const frame = document.getElementById('previewFrame');
+            const badge = document.getElementById('resolutionBadge');
+            const btnM = document.getElementById('btnMobileSize');
+            const btnD = document.getElementById('btnDesktopSize');
+
+            if (size === 'mobile') {
+                frame.className = 'w-full max-w-[260px] sm:max-w-[290px] p-2 rounded-[1.6rem] bg-slate-900 border-2 border-slate-700/80 shadow-2xl transition-all duration-300';
+                badge.textContent = '1080 × 1920 (9:16)';
+                btnM.className = 'py-3 px-3 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-amber-200 text-xs sm:text-sm font-extrabold flex flex-col items-center justify-center gap-0.5 transition-all';
+                btnD.className = 'py-3 px-3 rounded-2xl border border-slate-700 bg-slate-900/70 text-slate-300 hover:bg-slate-800 text-xs sm:text-sm font-extrabold flex flex-col items-center justify-center gap-0.5 transition-all';
+            } else {
+                frame.className = 'w-full max-w-full p-2 rounded-2xl bg-slate-900 border-2 border-slate-700/80 shadow-2xl transition-all duration-300';
+                badge.textContent = '1920 × 1080 (16:9)';
+                btnD.className = 'py-3 px-3 rounded-2xl border-2 border-amber-400 bg-amber-400/15 text-amber-200 text-xs sm:text-sm font-extrabold flex flex-col items-center justify-center gap-0.5 transition-all';
+                btnM.className = 'py-3 px-3 rounded-2xl border border-slate-700 bg-slate-900/70 text-slate-300 hover:bg-slate-800 text-xs sm:text-sm font-extrabold flex flex-col items-center justify-center gap-0.5 transition-all';
+            }
+            renderWallpaper();
+        }
+
+        function setTheme(themeKey) {
+            state.theme = themeKey;
+            document.querySelectorAll('.theme-btn').forEach(btn => {
+                btn.classList.toggle('swatch-active', btn.dataset.theme === themeKey);
+            });
+            renderWallpaper();
+        }
+
+        function setFontStyle(style) {
+            state.fontStyle = style;
+            const map = { royal: 'fontRoyal', modern: 'fontModern', script: 'fontScript' };
+            Object.entries(map).forEach(([k, id]) => {
+                const el = document.getElementById(id);
+                if (k === style) {
+                    el.classList.add('border-2', 'border-amber-400', 'bg-amber-400/15', 'text-amber-200');
+                    el.classList.remove('border', 'border-slate-700', 'bg-slate-900/70', 'text-slate-300');
+                } else {
+                    el.classList.remove('border-2', 'border-amber-400', 'bg-amber-400/15', 'text-amber-200');
+                    el.classList.add('border', 'border-slate-700', 'bg-slate-900/70', 'text-slate-300');
+                }
+            });
+            renderWallpaper();
+        }
+
+        // ==================== DOWNLOAD, CONFETTI & WHATSAPP SHARE ====================
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2600);
+        }
+
+        function downloadWallpaper() {
+            try {
+                renderWallpaper();
+                const safeName = (state.name.trim() || '2027').replace(/[^a-zA-Z0-9\u0900-\u097F_-]/g, '_');
+                const link = document.createElement('a');
+                link.download = `2027-Wallpaper-${safeName}.png`;
+                link.href = canvas.toDataURL('image/png', 1.0);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+
+                triggerConfetti();
+                showToast('🎉 HD Wallpaper Downloaded!');
+            } catch (err) {
+                showToast('Could not download. Please try again.');
+            }
+        }
+
+        function shareOnWhatsApp() {
+            const name = state.name.trim() || 'Maine';
+            const url = window.location.href;
+            const msg = `✨ *${name}* ne apna *2027 HD Name Wallpaper* banaya hai! 😍\nTum bhi 1 click mein apne naam ka stylish 2027 Mobile/Laptop Wallpaper FREE banao 👇\n${url}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+        }
+
+        // Lightweight Confetti Burst on Download
+        function triggerConfetti() {
+            const cCanvas = document.getElementById('confettiCanvas');
+            const cCtx = cCanvas.getContext('2d');
+            cCanvas.width = window.innerWidth;
+            cCanvas.height = window.innerHeight;
+
+            const colors = ['#fbbf24', '#f472b6', '#38bdf8', '#4ade80', '#ffffff', '#fb923c'];
+            const pieces = Array.from({ length: 75 }, () => ({
+                x: cCanvas.width / 2 + (Math.random() - 0.5) * 160,
+                y: cCanvas.height * 0.55,
+                vx: (Math.random() - 0.5) * 14,
+                vy: -8 - Math.random() * 10,
+                size: 6 + Math.random() * 6,
+                color: colors[Math.floor(Math.random() * colors.length)],
+                rot: Math.random() * 360,
+                vRot: (Math.random() - 0.5) * 12,
+                alpha: 1
+            }));
+
+            function step() {
+                cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+                let alive = false;
+                pieces.forEach(p => {
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vy += 0.35;
+                    p.rot += p.vRot;
+                    p.alpha -= 0.015;
+                    if (p.alpha > 0) {
+                        alive = true;
+                        cCtx.save();
+                        cCtx.globalAlpha = p.alpha;
+                        cCtx.translate(p.x, p.y);
+                        cCtx.rotate((p.rot * Math.PI) / 180);
+                        cCtx.fillStyle = p.color;
+                        cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                        cCtx.restore();
+                    }
+                });
+                if (alive) requestAnimationFrame(step);
+                else cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+            }
+            requestAnimationFrame(step);
+        }
+
+        // ==================== INITIALIZE AFTER FONTS LOAD ====================
+        window.onload = function () {
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => renderWallpaper());
+            } else {
+                renderWallpaper();
+            }
+        };
+    </script>
+</body>
+</html>
