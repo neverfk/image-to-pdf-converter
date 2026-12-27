@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://neverfk.github.io/image-to-pdf-converter/sitemap.xml
