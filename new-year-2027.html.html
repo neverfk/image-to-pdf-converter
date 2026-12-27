@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Welcome 2027 — Happy New Year! 🎉</title>
+    <meta name="description" content="Open this magic link for an explosive Happy New Year 2027 surprise! Create your own personalized 2027 wish link and share on WhatsApp.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Playfair+Display:ital,wght@0,700;0,900;1,700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            margin: 0; padding: 0; width: 100%; height: 100%;
+            overflow: hidden;
+            background: #030014;
+            color: #ffffff;
+            font-family: 'Inter', system-ui, sans-serif;
+        }
+
+        /* Fullscreen Fireworks Canvas */
+        #fwCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Screen Shake Effect on Blast */
+        @keyframes screenShake {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            10% { transform: translate(-8px, -6px) rotate(-1deg); }
+            20% { transform: translate(9px, 5px) rotate(1deg); }
+            30% { transform: translate(-7px, 7px) rotate(-0.8deg); }
+            40% { transform: translate(7px, -7px) rotate(0.8deg); }
+            50% { transform: translate(-5px, 4px) rotate(-0.5deg); }
+            60% { transform: translate(5px, -4px) rotate(0.5deg); }
+            70% { transform: translate(-3px, -2px) rotate(-0.2deg); }
+            80% { transform: translate(3px, 2px) rotate(0.2deg); }
+            90% { transform: translate(-1px, 1px) rotate(0deg); }
+        }
+        .shake-active {
+            animation: screenShake 0.65s cubic-bezier(.36,.07,.19,.97) both;
+        }
+
+        /* White Flash on Ignition */
+        #flashOverlay {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle, #fff8dc 0%, #fbbf24 45%, #ef4444 100%);
+            opacity: 0;
+            pointer-events: none;
+            z-index: 50;
+            transition: opacity 0.6s ease-out;
+        }
+
+        /* Glowing Orb Button on Entry Screen */
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 25px rgba(251, 191, 36, 0.7), 0 0 60px rgba(236, 72, 153, 0.5), inset 0 0 20px rgba(255,255,255,0.4);
+                transform: scale(1);
+            }
+            50% {
+                box-shadow: 0 0 45px rgba(251, 191, 36, 0.95), 0 0 95px rgba(236, 72, 153, 0.8), inset 0 0 30px rgba(255,255,255,0.65);
+                transform: scale(1.07);
+            }
+        }
+        .orb-btn {
+            animation: pulseGlow 1.8s infinite ease-in-out;
+        }
+
+        /* Neon Gold Shimmer Text */
+        @keyframes goldShimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .gold-text {
+            background: linear-gradient(90deg, #fef08a, #f59e0b, #ec4899, #fde047, #f59e0b);
+            background-size: 260% 260%;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: goldShimmer 4s ease infinite;
+        }
+        .font-display {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+
+        /* Glass Panel */
+        .glass-dark {
+            background: rgba(15, 23, 42, 0.62);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(251, 191, 36, 0.35);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+        }
+
+        /* Reveal Pop */
+        @keyframes revealPop {
+            0% { opacity: 0; transform: scale(0.4) translateY(30px); filter: blur(8px); }
+            60% { opacity: 1; transform: scale(1.08) translateY(-6px); filter: blur(0); }
+            100% { opacity: 1; transform: scale(1) translateY(0); filter: blur(0); }
+        }
+        .reveal-pop {
+            animation: revealPop 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        /* Floating Particles for Entry Screen */
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 0; }
+            20% { opacity: 0.9; }
+            100% { transform: translateY(-100vh) scale(0.4); opacity: 0; }
+        }
+        .ember {
+            position: fixed;
+            bottom: -10px;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            background: #fde047;
+            pointer-events: none;
+            animation: floatUp linear infinite;
+            z-index: 2;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Fullscreen Fireworks Canvas -->
+    <canvas id="fwCanvas"></canvas>
+
+    <!-- Ignition Flash Overlay -->
+    <div id="flashOverlay"></div>
+
+    <!-- Floating Golden Embers -->
+    <div id="embersLayer"></div>
+
+    <!-- Screen Wrapper (Gets Shake Class) -->
+    <div id="appRoot" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-5 text-center select-none">
+
+        <!-- ==================== SCREEN 1: MAGIC ENTRY GATE ==================== -->
+        <div id="entryScreen" class="flex flex-col items-center justify-center max-w-md w-full">
+            <p class="text-xs sm:text-sm font-extrabold uppercase tracking-[0.28em] text-amber-300 mb-3 animate-pulse">
+                ✨ A Secret Surprise For You ✨
+            </p>
+            <h2 id="entryFromText" class="text-xl sm:text-2xl font-extrabold text-white mb-8 leading-snug">
+                Someone special sent you a <span class="text-pink-400">2027</span> blast!
+            </h2>
+
+            <!-- Explosive Orb Trigger -->
+            <button id="igniteBtn" type="button" onclick="igniteCelebration()"
+                class="orb-btn w-44 h-44 sm:w-52 sm:h-52 rounded-full bg-gradient-to-br from-amber-300 via-rose-500 to-purple-700 flex flex-col items-center justify-center text-slate-950 font-black cursor-pointer border-4 border-amber-100/80 active:scale-90 transition-transform">
+                <span class="text-5xl sm:text-6xl mb-1 drop-shadow">🎆</span>
+                <span class="text-xs sm:text-sm uppercase tracking-widest text-white font-black drop-shadow">TAP TO</span>
+                <span class="text-lg sm:text-xl uppercase tracking-wider text-amber-100 font-black drop-shadow">OPEN 2027</span>
+            </button>
+
+            <p class="mt-8 text-[11px] font-semibold text-slate-400 tracking-wide">
+                🔊 Turn volume UP for full blast effect!
+            </p>
+        </div>
+
+        <!-- ==================== SCREEN 2: EXPLOSIVE 2027 REVEAL ==================== -->
+        <div id="celebrationScreen" class="hidden flex-col items-center justify-between w-full max-w-lg h-full py-6 sm:py-10">
+
+            <!-- Top Controls -->
+            <div class="w-full flex items-center justify-between gap-2">
+                <a href="index.html"
+                    class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/25 border border-white/25 text-xs font-bold text-white transition-all flex items-center gap-1">
+                    ← Home
+                </a>
+                <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20 text-[11px] font-bold text-amber-200 tracking-wider">
+                    🎉 WELCOME 2027
+                </span>
+                <button type="button" onclick="toggleMute()" id="muteBtn"
+                    class="px-3 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-bold text-white transition-all">
+                    🔊 Sound
+                </button>
+            </div>
+
+            <!-- Main Explosive Title -->
+            <div id="mainWishBox" class="my-auto px-2">
+                <p id="wishSenderLabel" class="text-sm sm:text-lg font-extrabold tracking-widest uppercase text-pink-300 mb-2">
+                    ✨ From Your Friend ✨
+                </p>
+
+                <!-- Auto-switches from "Advance Happy New Year" to "Happy New Year" on Jan 1, 2027 -->
+                <h1 id="wishHeadline" class="font-display italic text-2xl sm:text-4xl font-bold text-white drop-shadow-lg leading-tight">
+                    Advance Happy New Year
+                </h1>
+
+                <div class="gold-text text-6xl sm:text-8xl font-black tracking-tighter leading-none my-1 drop-shadow-2xl">
+                    2027
+                </div>
+
+                <!-- Live Countdown Box (Hides automatically on Jan 1, 2027) -->
+                <div id="countdownBox" class="grid grid-cols-4 gap-2 max-w-xs mx-auto my-3">
+                    <div class="glass-dark rounded-xl py-2 px-1">
+                        <span id="cdDays" class="block text-lg sm:text-xl font-black text-amber-300">00</span>
+                        <span class="block text-[9px] uppercase tracking-wider text-slate-300 font-bold">Days</span>
+                    </div>
+                    <div class="glass-dark rounded-xl py-2 px-1">
+                        <span id="cdHours" class="block text-lg sm:text-xl font-black text-amber-300">00</span>
+                        <span class="block text-[9px] uppercase tracking-wider text-slate-300 font-bold">Hrs</span>
+                    </div>
+                    <div class="glass-dark rounded-xl py-2 px-1">
+                        <span id="cdMins" class="block text-lg sm:text-xl font-black text-amber-300">00</span>
+                        <span class="block text-[9px] uppercase tracking-wider text-slate-300 font-bold">Min</span>
+                    </div>
+                    <div class="glass-dark rounded-xl py-2 px-1">
+                        <span id="cdSecs" class="block text-lg sm:text-xl font-black text-pink-400">00</span>
+                        <span class="block text-[9px] uppercase tracking-wider text-slate-300 font-bold">Sec</span>
+                    </div>
+                </div>
+
+                <!-- Mystery 2027 Fortune Card (High Curiosity & Viral Share!) -->
+                <div class="max-w-xs mx-auto mt-3">
+                    <button type="button" id="fortuneBtn" onclick="reveal2027Fortune()"
+                        class="w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-amber-500/20 via-pink-500/20 to-purple-500/20 hover:from-amber-400/30 hover:to-pink-400/30 border border-amber-300/70 text-amber-200 text-xs font-extrabold transition-all active:scale-95 shadow-lg shadow-pink-500/20">
+                        🎁 Surprise For New Year — Tap to Reveal!
+                    </button>
+                    <div id="fortuneResult" class="hidden mt-2.5 p-3 rounded-2xl border-2 text-xs font-extrabold leading-relaxed shadow-xl reveal-pop"></div>
+
+                    <!-- Monetized / URL Shortener Link Button -->
+                    <!-- Random 2027 Prediction Card Modal Trigger (No External Shortener!) -->
+                    <button type="button" id="futureLinkBtn" onclick="openRandomPredictionCard()"
+                        class="hidden mt-2.5 w-full py-2.5 px-4 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 hover:brightness-110 text-slate-950 font-black text-xs shadow-lg shadow-emerald-500/30 flex items-center justify-center gap-1.5 active:scale-95 transition-all">
+                        🔮 Open My 2027 Secret Card!
+                    </button>
+                </div>
+
+                <button type="button" onclick="triggerMegaBlast()"
+                    class="mt-4 px-5 py-2 rounded-full bg-gradient-to-r from-amber-400 to-rose-500 text-slate-950 font-black text-xs sm:text-sm shadow-lg shadow-rose-500/40 active:scale-95 transition-transform">
+                    💥 Tap Anywhere for Fireworks!
+                </button>
+            </div>
+
+            <!-- Bottom Viral Share / Create Your Own Card -->
+            <div class="w-full glass-dark rounded-3xl p-4 sm:p-5">
+                <p class="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-2">
+                    ✨ Send With Your Own Name
+                </p>
+                <div class="flex gap-2 mb-2.5">
+                    <input type="text" id="senderNameInput" placeholder="Enter your name..."
+                        class="flex-1 rounded-xl bg-slate-900/90 border border-white/20 px-3 py-2 text-xs sm:text-sm font-bold text-white placeholder:text-slate-400 focus:outline-none focus:border-amber-400">
+                    <button type="button" onclick="applyMyName()"
+                        class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs transition-all active:scale-95">
+                        Preview
+                    </button>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" onclick="shareOnWhatsApp()"
+                        class="py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                        💬 Share WhatsApp
+                    </button>
+                    <button type="button" onclick="copyShareLink()"
+                        class="py-2.5 rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all active:scale-95">
+                        🔗 Copy Link
+                    </button>
+                </div>
+                <p class="mt-2.5 text-[10px] text-slate-300/80 font-medium">
+                    Created with ❤️ by <a href="https://instagram.com/gdstomts.daily" target="_blank" rel="noopener noreferrer" class="text-amber-300 font-bold hover:underline">@gdstomts.daily (GDS Daily)</a>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== 2027 SECRET PREDICTION CARD MODAL ==================== -->
+    <div id="predictionCardModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+        <div class="relative w-full max-w-sm rounded-3xl p-1 bg-gradient-to-br from-amber-300 via-pink-500 to-indigo-500 shadow-2xl reveal-pop">
+            <div id="predCardInner" class="rounded-[22px] p-6 text-center text-white relative overflow-hidden">
+                <button type="button" onclick="closePredictionCard()"
+                    class="absolute top-3 right-3 w-8 h-8 rounded-full bg-black/30 hover:bg-black/50 text-white font-black text-sm flex items-center justify-center">
+                    ✕
+                </button>
+                <p class="text-[10px] font-black uppercase tracking-[0.22em] text-amber-200 mb-2 px-6">
+                    ✨ YOUR 2027 SECRET FUTURE PREDICTION ✨
+                </p>
+                <div id="predCardEmoji" class="text-6xl my-3 drop-shadow-lg">💰</div>
+                <h3 id="predCardTitle" class="text-2xl font-black text-amber-200 leading-tight mb-2">
+                    महा-धन लाभ और तरक्की!
+                </h3>
+                <p id="predCardHindi" class="text-sm font-bold text-white leading-relaxed mb-2">
+                    2027 में अचानक धन लाभ, मनचाहा प्रमोशन और करियर में बड़ी ऊंचाई मिलने वाली है!
+                </p>
+                <p id="predCardEng" class="text-[11px] font-semibold text-white/80 italic mb-5">
+                    (Big financial success, sudden wealth &amp; career breakthrough in 2027!)
+                </p>
+
+                <div class="rounded-xl bg-black/25 border border-white/15 py-2 px-3 mb-4 text-[11px] font-extrabold text-amber-200">
+                    🔮 Share this with 3 Friends for 2027 Good Luck!
+                </div>
+
+                <div class="grid grid-cols-1 gap-2">
+                    <a href="https://instagram.com/gdstomts.daily" target="_blank" rel="noopener noreferrer"
+                        class="py-3 rounded-xl bg-gradient-to-r from-amber-300 to-orange-400 text-slate-950 text-xs font-black flex items-center justify-center gap-1 transition-all active:scale-95">
+                        Follow GDS Daily (@gdstomts.daily)
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2 rounded-full bg-slate-900/95 border border-amber-400/50 text-amber-200 text-xs font-extrabold shadow-2xl"></div>
+
+    <script>
+        // ==================== 9 RANDOM 2027 PREDICTION CARDS (NO SHORTENER!) ====================
+        const predictionCards = [
+            {
+                emoji: '💰',
+                title: 'महा-धन लाभ और तरक्की!',
+                hindi: '2027 में अचानक धन लाभ, मनचाहा प्रमोशन और करियर में बड़ी ऊंचाई मिलने वाली है!',
+                eng: '(Big financial success, sudden wealth & career breakthrough in 2027!)',
+                bg: 'linear-gradient(160deg, #9a3412 0%, #1e3a8a 100%)'
+            },
+            {
+                emoji: '📜',
+                title: 'सरकारी नौकरी / बड़ी सफलता!',
+                hindi: '2027 में आपकी सालों की मेहनत रंग लाएगी, बड़ी परीक्षा या सरकारी नौकरी में सफलता पक्की है!',
+                eng: '(Major exam success, government job & career victory in 2027!)',
+                bg: 'linear-gradient(160deg, #581c87 0%, #9f1239 100%)'
+            },
+            {
+                emoji: '✈️',
+                title: 'मनचाही यात्रा और बड़ी ट्रिप!',
+                hindi: '2027 में आपका मनचाहा ट्रैवल पूरा होगा, यादगार ट्रिप और नए सुंदर सफर के योग हैं!',
+                eng: '(Dream travel, beautiful trips & exploration in 2027!)',
+                bg: 'linear-gradient(160deg, #0f766e 0%, #1e293b 100%)'
+            },
+            {
+                emoji: '🏆',
+                title: 'सम्मान और सामाजिक पहचान!',
+                hindi: '2027 में समाज और परिवार में आपका मान-सम्मान बहुत बढ़ेगा, लोग आपकी तारीफ करेंगे!',
+                eng: '(Unstoppable respect, fame & social honor in 2027!)',
+                bg: 'linear-gradient(160deg, #065f46 0%, #0f172a 100%)'
+            },
+            {
+                emoji: '💖',
+                title: 'प्यार, परिवार और खुशियां!',
+                hindi: '2027 में रिश्तों में मिठास बढ़ेगी, शादी/सच्चा प्यार या घर में बड़ी खुशियां आएंगी!',
+                eng: '(Unmatched love, strong family bonding & happiness in 2027!)',
+                bg: 'linear-gradient(160deg, #9d174d 0%, #3b0764 100%)'
+            },
+            {
+                emoji: '🔑',
+                title: 'नया घर / संपत्ति का सपना पूरा!',
+                hindi: '2027 में अपना नया घर, ज़मीन या मनपसंद गाड़ी खरीदने का सपना सच होने वाला है!',
+                eng: '(Dream home, property or vehicle purchase becoming reality in 2027!)',
+                bg: 'linear-gradient(160deg, #1e3a8a 0%, #0f172a 100%)'
+            },
+            {
+                emoji: '🌿',
+                title: 'उत्तम स्वास्थ्य और भरपूर ऊर्जा!',
+                hindi: '2027 में हर पुरानी बीमारी से मुक्ति मिलेगी, आप मानसिक और शारीरिक रूप से फिट रहेंगे!',
+                eng: '(Perfect health, mental peace, vitality & healing in 2027!)',
+                bg: 'linear-gradient(160deg, #14532d 0%, #064e3b 100%)'
+            },
+            {
+                emoji: '💡',
+                title: 'नई कला, हुनर और बड़ा नाम!',
+                hindi: '2027 में आपका नया काम, बिज़नेस या टैलेंट वायरल होगा, आपको बड़ी पहचान मिलेगी!',
+                eng: '(New skill mastery, business success & viral recognition in 2027!)',
+                bg: 'linear-gradient(160deg, #312e81 0%, #4c1d95 100%)'
+            },
+            {
+                emoji: '🎁',
+                title: 'मनचाही मनोकामना पूरी!',
+                hindi: '2027 में आपकी कोई अधूरी इच्छा या दिल की सबसे बड़ी विश चमत्कारिक रूप से पूरी होगी!',
+                eng: '(Unspoken dream coming true & heartfelt wish fulfillment in 2027!)',
+                bg: 'linear-gradient(160deg, #701a75 0%, #9a3412 100%)'
+            }
+        ];
+        let lastCardIdx = -1;
+        let lockedCardIdx = null;
+
+        function openRandomPredictionCard() {
+            // One fixed card per page load / link open; only changes on refresh
+            if (lockedCardIdx === null) {
+                lockedCardIdx = Math.floor(Math.random() * predictionCards.length);
+            }
+
+            const card = predictionCards[lockedCardIdx];
+            document.getElementById('predCardEmoji').textContent = card.emoji;
+            document.getElementById('predCardTitle').textContent = card.title;
+            document.getElementById('predCardHindi').textContent = card.hindi;
+            document.getElementById('predCardEng').textContent = card.eng;
+            document.getElementById('predCardInner').style.background = card.bg;
+
+            const modal = document.getElementById('predictionCardModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            triggerMegaBlast();
+        }
+
+        function closePredictionCard() {
+            const modal = document.getElementById('predictionCardModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==================== 2027 SECRET FORTUNE REVEAL (10 GENDER-NEUTRAL) ====================
+        const fortunes = [
+            { text: '💰 Paisa & Tarakki: 2027 mein aapki kamai aur bank balance dono naya record banane wale hain!', style: 'from-amber-500/30 via-yellow-500/20 to-orange-500/30 border-amber-300 text-amber-100' },
+            { text: '🏆 Badi Kamyabi: Jis goal ya exam ka intezar tha, 2027 mein uski khushkhabri pakki hai!', style: 'from-emerald-500/30 via-teal-500/20 to-cyan-500/30 border-emerald-300 text-emerald-100' },
+            { text: '✈️ Dream Trip Loading: Is saal ek aisi yaadgar trip hogi jo aapki gallery aur dil dono bhar degi!', style: 'from-sky-500/30 via-blue-500/20 to-indigo-500/30 border-sky-300 text-sky-100' },
+            { text: '🔥 Unstoppable Glow-Up: 2027 mein log aapki energy aur success dekhkar hairan reh jayenge!', style: 'from-pink-500/30 via-rose-500/20 to-red-500/30 border-pink-300 text-pink-100' },
+            { text: '👑 Royal Energy: 2027 mein mushkil se mushkil kaam bhi aapke liye makkhan jaisa aasaan ho jayega!', style: 'from-purple-500/30 via-fuchsia-500/20 to-pink-500/30 border-purple-300 text-purple-100' },
+            { text: '✨ Lucky Surprise: Kuch hi dino mein ek aisa phone call ya message aayega jo mood super happy kar dega!', style: 'from-yellow-500/30 via-amber-500/20 to-lime-500/30 border-yellow-300 text-yellow-100' },
+            { text: '🚀 Career Boost: Naye mauke, naya level aur zabardast respect — 2027 poora aapke naam hoga!', style: 'from-indigo-500/30 via-violet-500/20 to-purple-500/30 border-indigo-300 text-indigo-100' },
+            { text: '🎁 Unexpected Gift: Is saal aapko kisi khaas se ek bada surprise ya gift milne wala hai!', style: 'from-rose-500/30 via-pink-500/20 to-amber-500/30 border-rose-300 text-rose-100' },
+            { text: '🌟 Peace & Happiness: Purani tensions khatam! 2027 mein sirf sukoon, hasi aur positive vibes milengi!', style: 'from-teal-500/30 via-emerald-500/20 to-green-500/30 border-teal-300 text-teal-100' },
+            { text: '💎 Golden Year: 2027 aapki zindagi ke sabse best saalon mein se ek banne wala hai — taiyar ho jao!', style: 'from-orange-500/30 via-amber-500/20 to-pink-500/30 border-orange-300 text-orange-100' }
+        ];
+        let lastFortuneIdx = -1;
+
+        function reveal2027Fortune() {
+            let idx;
+            do {
+                idx = Math.floor(Math.random() * fortunes.length);
+            } while (idx === lastFortuneIdx && fortunes.length > 1);
+            lastFortuneIdx = idx;
+
+            const pick = fortunes[idx];
+            const box = document.getElementById('fortuneResult');
+            box.className = `mt-2.5 p-3 rounded-2xl border-2 text-xs font-extrabold leading-relaxed shadow-xl bg-gradient-to-r ${pick.style} reveal-pop`;
+            box.textContent = pick.text;
+            box.classList.remove('hidden');
+            // Re-trigger animation on repeated taps
+            void box.offsetWidth;
+            box.classList.add('reveal-pop');
+
+            // Update button text to encourage re-rolling & show monetized link button
+            document.getElementById('fortuneBtn').textContent = '🔄 Tap Again for Another 2027 Surprise!';
+            const linkBtn = document.getElementById('futureLinkBtn');
+            linkBtn.classList.remove('hidden');
+            linkBtn.classList.add('flex');
+
+            triggerMegaBlast();
+            showToast('Your 2027 Surprise Revealed! ✨');
+        }
+
+        // ==================== RANDOM URL SHORTENER ROTATOR ====================
+        // Apne alag-alag photo/card wale 5-10 shortened links yahan paste kar dein:
+        const shortLinks = [
+            'https://YOUR_SHORTENER_LINK_1',
+            'https://YOUR_SHORTENER_LINK_2',
+            'https://YOUR_SHORTENER_LINK_3',
+            'https://YOUR_SHORTENER_LINK_4',
+            'https://YOUR_SHORTENER_LINK_5'
+        ];
+        let lastLinkIdx = -1;
+
+        function openRandomShortLink(e) {
+            e.preventDefault();
+            let idx;
+            do {
+                idx = Math.floor(Math.random() * shortLinks.length);
+            } while (idx === lastLinkIdx && shortLinks.length > 1);
+            lastLinkIdx = idx;
+            window.open(shortLinks[idx], '_blank', 'noopener,noreferrer');
+        }
+
+        function escapeHtml(s) {
+            return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.remove('hidden');
+            setTimeout(() => t.classList.add('hidden'), 2400);
+        }
+
+        // ==================== FLOATING EMBERS (ENTRY) ====================
+        const embersLayer = document.getElementById('embersLayer');
+        for (let i = 0; i < 24; i++) {
+            const e = document.createElement('div');
+            e.className = 'ember';
+            e.style.left = Math.random() * 100 + 'vw';
+            e.style.animationDuration = (4 + Math.random() * 5) + 's';
+            e.style.animationDelay = (Math.random() * 4) + 's';
+            e.style.background = ['#fde047', '#f472b6', '#38bdf8', '#fb923c'][i % 4];
+            embersLayer.appendChild(e);
+        }
+
+        // ==================== WEB AUDIO SYNTH (NO EXTERNAL FILES) ====================
+        let audioCtx = null;
+        let isMuted = false;
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (AC) audioCtx = new AC();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+        }
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('muteBtn').textContent = isMuted ? '🔇 Sound OFF' : '🔊 Sound ON';
+        }
+
+        // Explosive firework boom sound
+        function playBoomSound(intensity = 1) {
+            if (isMuted) return;
+            try {
+                initAudio();
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+
+                // Noise burst
+                const bufferSize = audioCtx.sampleRate * 0.45;
+                const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioCtx.sampleRate * 0.12));
+                }
+                const noise = audioCtx.createBufferSource();
+                noise.buffer = buffer;
+
+                const filter = audioCtx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(600 * intensity, now);
+                filter.frequency.exponentialRampToValueAtTime(90, now + 0.4);
+
+                const gain = audioCtx.createGain();
+                gain.gain.setValueAtTime(0.35 * intensity, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(audioCtx.destination);
+                noise.start(now);
+
+                // Sparkle chime
+                const osc = audioCtx.createOscillator();
+                const og = audioCtx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(520 + Math.random() * 480, now);
+                osc.frequency.exponentialRampToValueAtTime(180, now + 0.25);
+                og.gain.setValueAtTime(0.06, now);
+                og.gain.exponentialRampToValueAtTime(0.001, now + 0.26);
+                osc.connect(og);
+                og.connect(audioCtx.destination);
+                osc.start(now);
+                osc.stop(now + 0.27);
+            } catch (e) {}
+        }
+
+        // ==================== FULLSCREEN FIREWORKS CANVAS ENGINE ====================
+        const canvas = document.getElementById('fwCanvas');
+        const ctx = canvas.getContext('2d');
+        let particles = [];
+        let celebrationStarted = false;
+        const colors = ['#fde047', '#f59e0b', '#ec4899', '#a855f7', '#38bdf8', '#4ade80', '#ffffff', '#fb7185'];
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        function spawnFirework(x, y, count = 70, speedMax = 7.5) {
+            const baseColor = colors[Math.floor(Math.random() * colors.length)];
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.25;
+                const speed = (1.5 + Math.random() * speedMax);
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: 0.012 + Math.random() * 0.014,
+                    color: Math.random() > 0.3 ? baseColor : colors[Math.floor(Math.random() * colors.length)],
+                    size: 2 + Math.random() * 2.8,
+                    gravity: 0.08
+                });
+            }
+        }
+
+        function animateLoop() {
+            requestAnimationFrame(animateLoop);
+            // Trailing fade
+            ctx.fillStyle = 'rgba(3, 0, 20, 0.22)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += p.gravity;
+                p.vx *= 0.985;
+                p.alpha -= p.decay;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                    continue;
+                }
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.onload = function () {
+            animateLoop();
+        };
+
+        // ==================== SCREEN SHAKE + VIBRATE + FLASH ====================
+        function shakePhoneAndScreen() {
+            const root = document.getElementById('appRoot');
+            root.classList.remove('shake-active');
+            void root.offsetWidth; // Reflow restart
+            root.classList.add('shake-active');
+
+            if (navigator.vibrate) {
+                navigator.vibrate([120, 50, 220, 60, 140]);
+            }
+
+            const flash = document.getElementById('flashOverlay');
+            flash.style.opacity = '0.75';
+            setTimeout(() => { flash.style.opacity = '0'; }, 120);
+        }
+
+        function triggerMegaBlast() {
+            shakePhoneAndScreen();
+            playBoomSound(1.2);
+            const w = window.innerWidth;
+            const h = window.innerHeight;
+            for (let i = 0; i < 4; i++) {
+                setTimeout(() => {
+                    spawnFirework(
+                        w * (0.18 + Math.random() * 0.64),
+                        h * (0.18 + Math.random() * 0.45),
+                        75 + Math.floor(Math.random() * 35),
+                        8.5
+                    );
+                    if (i > 0) playBoomSound(0.85);
+                }, i * 160);
+            }
+        }
+
+        function igniteCelebration() {
+            initAudio();
+            celebrationStarted = true;
+            document.getElementById('entryScreen').classList.add('hidden');
+            const celeb = document.getElementById('celebrationScreen');
+            celeb.classList.remove('hidden');
+            celeb.classList.add('flex');
+            document.getElementById('mainWishBox').classList.add('reveal-pop');
+            triggerMegaBlast();
+
+            // Continuous ambient fireworks
+            setInterval(() => {
+                if (Math.random() > 0.35) {
+                    spawnFirework(
+                        window.innerWidth * (0.1 + Math.random() * 0.8),
+                        window.innerHeight * (0.1 + Math.random() * 0.5),
+                        55,
+                        6.8
+                    );
+                }
+            }, 950);
+        }
+
+        // Touch / Click anywhere on celebration screen to launch fireworks
+        document.addEventListener('pointerdown', (e) => {
+            if (!celebrationStarted) return;
+            if (e.target.closest('button') || e.target.closest('input')) return;
+            spawnFirework(e.clientX, e.clientY, 65, 7.2);
+            playBoomSound(0.7);
+            if (navigator.vibrate) navigator.vibrate(35);
+        });
+
+        // ==================== LIVE COUNTDOWN TO JAN 1, 2027 ====================
+        const target2027 = new Date('2027-01-01T00:00:00').getTime();
+        function updateCountdown() {
+            const now = Date.now();
+            const diff = target2027 - now;
+            const headline = document.getElementById('wishHeadline');
+            const cdBox = document.getElementById('countdownBox');
+
+            if (diff <= 0) {
+                headline.textContent = 'Happy New Year';
+                cdBox.classList.add('hidden');
+            } else {
+                headline.textContent = 'Advance Happy New Year';
+                const d = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const h = Math.floor((diff / (1000 * 60 * 60)) % 24);
+                const m = Math.floor((diff / (1000 * 60)) % 60);
+                const s = Math.floor((diff / 1000) % 60);
+                document.getElementById('cdDays').textContent = String(d).padStart(2, '0');
+                document.getElementById('cdHours').textContent = String(h).padStart(2, '0');
+                document.getElementById('cdMins').textContent = String(m).padStart(2, '0');
+                document.getElementById('cdSecs').textContent = String(s).padStart(2, '0');
+            }
+        }
+        setInterval(updateCountdown, 1000);
+        updateCountdown();
+
+        // ==================== VIRAL WHATSAPP SHARE & COPY LINK ====================
+        function buildShareUrl() {
+            const nameInput = document.getElementById('senderNameInput').value.trim();
+            const base = window.location.origin + window.location.pathname;
+            if (nameInput) {
+                return `${base}?from=${encodeURIComponent(nameInput)}`;
+            }
+            return base;
+        }
+
+        function applyMyName() {
+            const val = document.getElementById('senderNameInput').value.trim();
+            if (!val) { showToast('Please enter your name!'); return; }
+            currentSender = val;
+            document.getElementById('wishSenderLabel').textContent = `✨ From ${val} ✨`;
+            triggerMegaBlast();
+            showToast(`Updated for ${val}!`);
+        }
+
+        function copyShareLink() {
+            const url = buildShareUrl();
+            const temp = document.createElement('textarea');
+            temp.value = url;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Link Copied! Share it now 🎉');
+        }
+
+        function shareOnWhatsApp() {
+            const url = buildShareUrl();
+            const name = document.getElementById('senderNameInput').value.trim() || 'Your Friend';
+            const text = `🎆 *${name}* ne aapke liye *2027 ka ek khatarnak surprise* bheja hai! 😍\nVolume tez karo aur is neele link par touch karo 👇\n${url}`;
+            window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+        }
+    </script>
+</body>
+</html>
